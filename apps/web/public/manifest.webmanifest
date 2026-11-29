@@ -1,6 +1,6 @@
 {
-  "name": "DeepSeek Harness",
-  "short_name": "DSH",
+  "name": "AutoLecture",
+  "short_name": "AutoLecture",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

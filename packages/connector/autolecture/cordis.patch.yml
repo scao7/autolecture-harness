@@ -1,0 +1,3 @@
+- insert:
+    - id: autolecture
+      name: '@autolecture/dsh-autolecture'

@@ -58,6 +58,7 @@
     }
   },
   "dependencies": {
+    "@autolecture/dsh-client-ui-brand": "workspace:*",
     "@deepseek-ai/dsh-host-authentication-token": "workspace:*",
     "@deepseek-ai/dsh-agent-instructions": "workspace:*",
     "@deepseek-ai/dsh-agent-preset": "workspace:*",
