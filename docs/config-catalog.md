@@ -15,27 +15,42 @@ Each package entry labels its data with three identifiers: `inject` lists the se
 ## `@autolecture/dsh-autolecture`
 
 - `inject`: `mcpManager` · `systemPrompt`
-- `refs`: `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/connector/autolecture/src/index.ts:47`](../packages/connector/autolecture/src/index.ts)
+- `source`: [`packages/connector/autolecture/src/index.ts:35`](../packages/connector/autolecture/src/index.ts)
 
 ```ts config-catalog
-/** Where AutoLecture's tools run, and how each place is reached. */
+/** AutoLecture MCP endpoint and tool loading for the managed server entry. */
 export interface Config {
-  /** `cloud` (default) uses the hosted AutoLecture server; `local` starts al-mcp on this computer. */
-  mode: Volatile<'cloud' | 'local'>
-  /** `local`: the program that starts al-mcp as a stdio MCP server, as a name on PATH or a path; `~/` is this user's home. */
-  command: Volatile<string>
-  /** `local`: arguments passed to the command without shell interpolation. */
-  args: string[]
-  /** `local`: extra environment for al-mcp, such as `AL_WHISPER_MODEL`. */
-  env: Record<string, string>
-  /** `cloud`: Streamable HTTP MCP endpoint; defaults to the hosted AutoLecture server. */
+  /** Streamable HTTP MCP endpoint; defaults to the hosted AutoLecture server. */
   url: string
   /** `eager` (default) sends every AutoLecture tool to each agent; `on-demand` keeps them hidden until an agent loads them. */
   toolLoading: 'eager' | 'on-demand'
 }
 ```
 <!-- END GENERATED config-catalog:@autolecture/dsh-autolecture -->
+
+<!-- BEGIN GENERATED config-catalog:@autolecture/dsh-autolecture-local -->
+<a id="autolecturedsh-autolecture-local"></a>
+
+## `@autolecture/dsh-autolecture-local`
+
+- `inject`: `mcpManager` · `systemPrompt`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/connector/autolecture-local/src/index.ts:37`](../packages/connector/autolecture-local/src/index.ts)
+
+```ts config-catalog
+/** How al-mcp is started on this computer. */
+export interface Config {
+  /** The program that starts al-mcp as a stdio MCP server, as a name on PATH or a path; `~/` is this user's home. */
+  command: Volatile<string>
+  /** Arguments passed to the command without shell interpolation. */
+  args: string[]
+  /** Extra environment for al-mcp, such as `AL_WHISPER_MODEL`. */
+  env: Record<string, string>
+  /** `eager` (default) sends every al-mcp tool to each agent; `on-demand` keeps them hidden until an agent loads them. */
+  toolLoading: 'eager' | 'on-demand'
+}
+```
+<!-- END GENERATED config-catalog:@autolecture/dsh-autolecture-local -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-acp -->
 <a id="deepseek-aidsh-acp"></a>
@@ -6208,6 +6223,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 <!-- BEGIN GENERATED config-catalog:no-config -->
 | `package` | `inject` | `source` |
 | --- | --- | --- |
+| `@autolecture/dsh-chatgpt` | `authorization` · `connectorAccounts` · `credentials` · `piAiProviders` | [`packages/connector/chatgpt/src/index.ts`](../packages/connector/chatgpt/src/index.ts) |
 | `@autolecture/dsh-client-ui-brand` | — | [`packages/client/ui-brand-autolecture/src/index.ts`](../packages/client/ui-brand-autolecture/src/index.ts) |
 | `@deepseek-ai/dsh-acp-app` | `cmdlineArgs` | [`packages/bundle/acp-app/src/index.ts`](../packages/bundle/acp-app/src/index.ts) |
 | `@deepseek-ai/dsh-agent` | `sessionProjections` | [`packages/core/agent/src/index.ts`](../packages/core/agent/src/index.ts) |

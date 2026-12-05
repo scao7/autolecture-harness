@@ -4295,7 +4295,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     slotInject: '',
     declaredBy: 'an entry in \'main\' (client-ui-plugin-manager), so it exists while that entry is mounted',
     occupants: [
-      '@autolecture/dsh-autolecture ModeSettings',
+      '@autolecture/dsh-autolecture-local CommandSettings',
       'experimental-client-ui-forge WorktreeSettings',
       'experimental-client-ui-forge HostSettings',
     ],
