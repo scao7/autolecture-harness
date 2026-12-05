@@ -517,6 +517,7 @@
       // region below cannot map them.
       "@autolecture/dsh-autolecture": ["./packages/connector/autolecture/src/index.ts"],
       "@autolecture/dsh-autolecture/client": ["./packages/connector/autolecture/src/client/index.ts"],
+      "@autolecture/dsh-chatgpt": ["./packages/connector/chatgpt/src/index.ts"],
       "@autolecture/dsh-client-ui-brand": ["./packages/client/ui-brand-autolecture/src/index.ts"],
       "@autolecture/dsh-client-ui-brand/client": ["./packages/client/ui-brand-autolecture/src/client/index.ts"],
       // BEGIN generated package aliases — pnpm run gen-tsconfig-paths
