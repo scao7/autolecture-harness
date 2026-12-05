@@ -1,7 +1,7 @@
 /**
- * The ChatGPT sign-in as the Plugins page shows it: whether the pi-ai adapter's OpenAI record holds a ChatGPT sign-in,
- * with a running sign-in as the operation, and the page's operations run through the authorization and credentials
- * seams.
+ * The ChatGPT sign-in as the Plugins page shows it: whether the pi-ai adapter's OpenAI record holds a ChatGPT sign-in
+ * and whether its account lists models, with a running sign-in as the operation, and the page's operations run through
+ * the authorization and credentials seams.
  */
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:net'
@@ -13,12 +13,10 @@ import type {
   ConnectorAccountButton, ConnectorAccountCopy, ConnectorAccountDisplay, ConnectorAccountSource, ConnectorAccountView,
   ConnectorOperationId, ConnectorOperationResult,
 } from '@deepseek-ai/dsh-client-ui-connector-account/types'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { SIGN_IN, text, type ChatGptKey } from './locales.ts'
+import { AccountModels, SIGN_IN_RECORD as RECORD, type AccountModel } from './models.ts'
 
-/** The record the pi-ai adapter's OpenAI flow writes; a ChatGPT sign-in is stored there as a grant. */
-const RECORD = credentialKey('llm-pi-ai', 'openai')
 /** The method of that flow that signs in with ChatGPT. */
 const METHOD = 'oauth'
 /** Where Sign in with ChatGPT receives its callback on this computer; the Codex CLI signs in on the same port. */
@@ -43,8 +41,11 @@ export type SignInFailure =
   /** The flow failed; `message` is its diagnostic on one line. */
   | { readonly reason: 'flow'; readonly message: string }
 
-/** The stored sign-in, absent until the first read; a running sign-in is the operation. */
-export type ChatGptAccountView = ConnectorAccountView<SignIn | undefined, ChatGptOperation, Running, SignInFailure>
+/**
+ * The stored sign-in, absent until the first read, and `no-models` for a stored sign-in whose account offers no model
+ * here; a running sign-in is the operation.
+ */
+export type ChatGptAccountView = ConnectorAccountView<SignIn | 'no-models' | undefined, ChatGptOperation, Running, SignInFailure>
 
 /** One sign-in from its start until its result is published. */
 interface Attempt {
@@ -118,15 +119,26 @@ export class ChatGptAccount implements ConnectorAccountSource<ChatGptAccountView
   /**
    * @param ctx - the context carrying the authorization and credentials services.
    * @param callbackPort - the port the sign-in's callback arrives on.
+   * @param modelList - the list of models the signed-in account can use.
    */
-  constructor(private readonly ctx: Context, private readonly callbackPort: number = CALLBACK_PORT) {}
+  constructor(
+    private readonly ctx: Context,
+    private readonly callbackPort: number = CALLBACK_PORT,
+    private readonly modelList: AccountModels = new AccountModels(ctx),
+  ) {}
 
   /** @returns the stored sign-in, with a running sign-in as the operation and the latest finished operation. */
   snapshot(): ChatGptAccountView {
     const { attempt, finished } = this
-    if (attempt === undefined) return { account: this.signIn, ...finished === undefined ? {} : { result: finished } }
+    const account = this.signIn === 'stored' && this.modelList.missing() ? 'no-models' : this.signIn
+    if (attempt === undefined) return { account, ...finished === undefined ? {} : { result: finished } }
     const link = attempt.authorizationUrl === undefined ? {} : { authorizationUrl: attempt.authorizationUrl }
-    return { account: this.signIn, operation: { id: attempt.id, kind: 'connect', phase: attempt.phase, cancellable: true, ...link } }
+    return { account, operation: { id: attempt.id, kind: 'connect', phase: attempt.phase, cancellable: true, ...link } }
+  }
+
+  /** @returns the models to offer: the signed-in account's list, and none without a stored sign-in. */
+  models(): readonly AccountModel[] {
+    return this.signIn === 'stored' ? this.modelList.list() ?? [] : []
   }
 
   /**
@@ -138,21 +150,27 @@ export class ChatGptAccount implements ConnectorAccountSource<ChatGptAccountView
     return () => { this.listeners.delete(listener) }
   }
 
-  /** Read the stored sign-in again unless a sign-in runs, which reads it when it finishes. */
+  /** Read the stored sign-in and its account's models again unless a sign-in runs, which reads both when it finishes. */
   refresh(): void {
-    if (this.attempt === undefined) void this.read()
+    if (this.attempt !== undefined) return
+    void this.read()
+    void this.modelList.sync()
   }
 
   /**
-   * Follow the stored sign-in: read it now, and after each change the credentials service reports, which includes a
-   * sign-in, a sign-out, and an edit of the store made outside this process.
+   * Follow the stored sign-in and its account's models: read the sign-in now, and after each change the credentials
+   * service reports, which includes a sign-in, a sign-out, and an edit of the store made outside this process.
    * @returns a disposer that stops following and cancels a running sign-in.
    */
   follow(): () => void {
     const stop = this.ctx.on('credentials/record-updated', (key) => { if (key === RECORD) void this.read() })
+    const unobserve = this.modelList.observe(() => { this.changed() })
+    const unfollow = this.modelList.follow()
     void this.read()
     return () => {
       stop()
+      unobserve()
+      unfollow()
       this.attempt?.controller.abort()
     }
   }
@@ -200,6 +218,8 @@ export class ChatGptAccount implements ConnectorAccountSource<ChatGptAccountView
   private async run(attempt: Attempt): Promise<void> {
     const settled = await this.authorize(attempt)
     await this.read()
+    // The account's models are asked for before the result is published, so a finished sign-in already offers them.
+    await this.modelList.sync()
     this.attempt = undefined
     this.finished = { id: attempt.id, kind: 'connect', ...settled }
     this.changed()
@@ -244,6 +264,7 @@ export class ChatGptAccount implements ConnectorAccountSource<ChatGptAccountView
     const { credentials } = this.ctx
     if ((await credentials.describeRecord(RECORD)).kind === 'grant') await credentials.deleteRecord(RECORD)
     await this.read()
+    await this.modelList.sync()
     const id = operationId()
     this.finished = { id, kind: 'sign-out', outcome: 'succeeded' }
     this.changed()
@@ -320,6 +341,16 @@ export function present(view: ChatGptAccountView): ConnectorAccountDisplay {
       const signOut = text('action.signOut')
       return {
         phase: 'connected', status: text('status.signedIn'), badge: text('badge.signedIn'), detail: text('detail.signedIn'), notes: [],
+        buttons: [{
+          label: signOut, command: { kind: 'start', operation: 'sign-out' },
+          confirm: { title: text('signOut.title'), body: text('signOut.body'), label: signOut },
+        }],
+      }
+    }
+    case 'no-models': {
+      const signOut = text('action.signOut')
+      return {
+        phase: 'connected', status: text('status.signedIn'), badge: text('badge.noModels'), detail: text('detail.noModels'), notes: [],
         buttons: [{
           label: signOut, command: { kind: 'start', operation: 'sign-out' },
           confirm: { title: text('signOut.title'), body: text('signOut.body'), label: signOut },

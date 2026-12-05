@@ -7,7 +7,8 @@ import type { CredentialRecordInfo } from '@deepseek-ai/dsh-credentials'
 import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { ChatGptAccount, COPY, present, type ChatGptAccountView } from '../src/account.ts'
-import { browserFlow, flow, GRANT, host, INSTALLATION, RECORD, SIGN_IN_PAGE } from './fixture.ts'
+import type { AccountModels } from '../src/models.ts'
+import { browserFlow, catalog, flow, GRANT, host, INSTALLATION, LISTED, MODELS, RECORD, SIGN_IN_PAGE } from './fixture.ts'
 
 const OPERATION = 'operation-1' as ConnectorOperationId
 const SIGN_IN = 'Sign in with ChatGPT'
@@ -15,15 +16,19 @@ const CONNECT = { kind: 'start', operation: 'connect' }
 /** Matches the section's text by the languages a case names. */
 const text = (languages: Readonly<Record<string, string>>): LocalizedText => expect.objectContaining(languages) as LocalizedText
 
-/** An account that follows the store of a Host; port 0 asks the system for a free callback port. */
+/**
+ * An account that follows the store of a Host, with OpenAI's catalog answering for the stand-in account; port 0 asks
+ * the system for a free callback port.
+ */
 async function bench(callbackPort = 0) {
   const ctx = await host()
+  const openai = catalog()
   const account = new ChatGptAccount(ctx, callbackPort)
   const changes = vi.fn()
   account.observe(changes)
   onTestFinished(account.follow())
   await shows(account, { account: 'absent' })
-  return { ctx, account, changes }
+  return { ctx, account, changes, openai }
 }
 
 async function shows(account: ChatGptAccount, expected: Partial<ChatGptAccountView> | object): Promise<void> {
@@ -103,10 +108,12 @@ it('follows a sign-in stored or removed elsewhere, and does not take an API key 
   await shows(account, { account: 'stored' })
   await ctx.credentials.deleteRecord(RECORD)
   await shows(account, { account: 'absent' })
-  expect(changes).toHaveBeenCalledTimes(4)
+  // Each sign-in publishes itself, the request for its account's models, and their arrival; each removal publishes
+  // itself and the models' departure.
+  await vi.waitFor(() => { expect(changes).toHaveBeenCalledTimes(10) })
   // Another record's change is not this account's.
   await ctx.credentials.modifyRecord(INSTALLATION, () => Promise.resolve({ kind: 'grant', payload: { id: 'installation' } }))
-  expect(changes).toHaveBeenCalledTimes(4)
+  expect(changes).toHaveBeenCalledTimes(10)
 })
 
 it('signs in through the flow: reports its page, leaves its question unanswered, and stores the sign-in once the callback arrives', async () => {
@@ -127,7 +134,8 @@ it('signs in through the flow: reports its page, leaves its question unanswered,
   await shows(account, { account: 'stored', result: { id, kind: 'connect', outcome: 'succeeded' } })
   expect(account.snapshot().operation).toBeUndefined()
   // The notice before the page changes nothing; the one after it is the exchange, which no longer has a page to open.
-  expect(phases).toEqual(['starting', 'waiting-browser', 'exchanging', 'exchanging', undefined])
+  // The stored sign-in, the request for its account's models and their arrival are published while it still shows.
+  expect(phases).toEqual(['starting', 'waiting-browser', 'exchanging', 'exchanging', 'exchanging', 'exchanging', undefined])
   expect(openai.seen).toMatchObject({ question: 'withdrawn', released: true })
   await expect(ctx.credentials.readRecord(RECORD)).resolves.toEqual(GRANT)
 })
@@ -279,7 +287,11 @@ function store() {
       return read.promise
     },
   })
-  const account = new ChatGptAccount(ctx, 0)
+  // The account's models are known throughout, so each case sees the sign-in alone.
+  const known = {
+    list: () => LISTED, missing: () => false, observe: () => () => undefined, follow: () => () => undefined, sync: () => Promise.resolve(),
+  }
+  const account = new ChatGptAccount(ctx, 0, known as unknown as AccountModels)
   const changes = vi.fn()
   account.observe(changes)
   return { ctx, account, changes, reads }
@@ -331,3 +343,44 @@ it('does not read the store for a page while a sign-in runs', async () => {
   account.refresh()
   expect(describe).toHaveBeenCalled()
 })
+
+it('shows a sign-in whose account offers no model, still with Sign out', () => {
+  const none = present({ account: 'no-models' })
+  expect(none).toMatchObject({
+    phase: 'connected', status: { en: 'Signed in' }, badge: { en: 'No models', zh: '没有可用模型' }, notes: [],
+    detail: { en: expect.stringContaining('could not be loaded') as string, zh: expect.stringContaining('退出登录后重新登录') as string },
+  })
+  expect(none.buttons).toEqual(present({ account: 'stored' }).buttons)
+})
+
+it('offers the models OpenAI lists for the signed-in account, and none once it is signed out', async () => {
+  const { ctx, account, openai } = await bench()
+  flow(ctx, async (session) => { await session.commit(GRANT) })
+  expect(account.models()).toEqual([])
+
+  const id = await account.start('connect')
+  // The list is asked for before the result is published.
+  await shows(account, { account: 'stored', result: { id, outcome: 'succeeded' } })
+  expect(account.models()).toEqual(LISTED)
+  expect(openai.authorization).toBe('Bearer stand-in-access')
+
+  await account.start('sign-out')
+  expect(account.snapshot()).toMatchObject({ account: 'absent' })
+  expect(account.models()).toEqual([])
+  await expect(ctx.credentials.readRecord(MODELS)).resolves.toBeUndefined()
+})
+
+it('shows a sign-in without models when OpenAI does not answer, and asks again when a page looks', async () => {
+  const { ctx, account, openai } = await bench()
+  openai.answer = new Error('the network is unreachable')
+  await ctx.credentials.modifyRecord(RECORD, () => Promise.resolve(GRANT))
+  await shows(account, { account: 'no-models' })
+  expect(account.models()).toEqual([])
+
+  openai.answer = { models: [] }
+  account.refresh()
+  await vi.waitFor(() => { expect(openai.calls).toBeGreaterThan(1) })
+  // An account that lists nothing offers nothing either.
+  await shows(account, { account: 'no-models' })
+})
+

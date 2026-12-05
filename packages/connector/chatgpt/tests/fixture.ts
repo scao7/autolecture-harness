@@ -1,4 +1,7 @@
-/** A Host with the real credential store and authorization seam, and stand-ins for the pi-ai adapter's OpenAI sign-in flow. */
+/**
+ * A Host with the real credential store and authorization seam, and stand-ins for the pi-ai adapter's OpenAI sign-in
+ * flow and for OpenAI's model catalog.
+ */
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,7 +10,7 @@ import AuthorizationService from '@deepseek-ai/dsh-authorization'
 import type { AuthorizationSession } from '@deepseek-ai/dsh-authorization'
 import { credentialKey } from '@deepseek-ai/dsh-credentials'
 import LocalCredentialProvider from '@deepseek-ai/dsh-credentials-local'
-import { onTestFinished } from 'vitest'
+import { onTestFinished, vi } from 'vitest'
 
 /** The record a ChatGPT sign-in is stored in, and the record that names the installation to OpenAI. */
 export const RECORD = credentialKey('llm-pi-ai', 'openai')
@@ -15,8 +18,55 @@ export const INSTALLATION = credentialKey('llm-pi-ai-installation', 'openai')
 
 export const SIGN_IN_PAGE = 'https://auth.openai.com/api/accounts/authorize?state=stand-in'
 
-/** A ChatGPT sign-in as the adapter stores it, with values that are no one's tokens. */
-export const GRANT = { kind: 'grant', payload: { type: 'oauth', access: 'stand-in-access', refresh: 'stand-in-refresh', expires: 1 } } as const
+/** A ChatGPT sign-in as the adapter stores it, with values that are no one's tokens and a token that has not expired. */
+export const GRANT = {
+  kind: 'grant', payload: { type: 'oauth', access: 'stand-in-access', refresh: 'stand-in-refresh', expires: 4_102_444_800_000 },
+} as const
+
+/** The record the account's model list is kept in. */
+export const MODELS = credentialKey('chatgpt', 'models')
+
+/** OpenAI's answer for the stand-in account: a model the adapter's catalog knows, a newer one, and one it does not list. */
+export const ANSWER = {
+  models: [
+    {
+      slug: 'gpt-6.1-sol', display_name: 'GPT-6.1-Sol', visibility: 'list', context_window: 500_000,
+      input_modalities: ['text', 'image'], supported_reasoning_levels: [{ effort: 'low' }, { effort: 'high' }, { effort: 'ultra' }],
+    },
+    {
+      slug: 'gpt-7-next', display_name: 'GPT-7 Next', visibility: 'list', context_window: 600_000,
+      input_modalities: ['text', 'image'], supported_reasoning_levels: [{ effort: 'medium' }],
+    },
+    { slug: 'gpt-reserve', display_name: 'Reserve', visibility: 'hide', context_window: 272_000, input_modalities: ['text'], supported_reasoning_levels: [] },
+  ],
+}
+
+/** The models of {@link ANSWER} as the plugin reads them. */
+export const LISTED = [
+  { id: 'gpt-6.1-sol', name: 'GPT-6.1-Sol', contextWindow: 500_000, input: ['text', 'image'], efforts: ['low', 'high', 'ultra'] },
+  { id: 'gpt-7-next', name: 'GPT-7 Next', contextWindow: 600_000, input: ['text', 'image'], efforts: ['medium'] },
+]
+
+/**
+ * Stand in for OpenAI's model catalog until the case ends; a request to any other address fails the case.
+ * @param answer - what the catalog answers first: a body, a whole response, or the failure of the request.
+ * @returns the answer to give, which a case may replace, and what the requests carried.
+ */
+export function catalog(answer: unknown = ANSWER) {
+  const seen = {
+    answer, calls: 0, authorization: undefined as string | null | undefined, signal: undefined as AbortSignal | null | undefined,
+  }
+  vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
+    if (String(url) !== 'https://api.openai.com/v1/models') throw new Error(`a case asked ${String(url)}, which has no stand-in`)
+    seen.calls += 1
+    seen.authorization = new Headers(init?.headers).get('authorization')
+    seen.signal = init?.signal
+    if (seen.answer instanceof Error) throw seen.answer
+    return seen.answer instanceof Response ? seen.answer : Response.json(seen.answer)
+  })
+  onTestFinished(() => { vi.unstubAllGlobals() })
+  return seen
+}
 
 /** @returns a Host context with a credential store in a temporary directory and the authorization seam. */
 export async function host(): Promise<Context> {

@@ -1,5 +1,5 @@
 ---
-description: "Sign in with ChatGPT from the Plugins page through the pi-ai adapter's OpenAI sign-in flow, and serve the `openai` provider route for as long as that sign-in is stored."
+description: "Sign in with ChatGPT from the Plugins page through the pi-ai adapter's OpenAI sign-in flow, and serve the `openai` provider route with the signed-in account's models for as long as that sign-in is stored."
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The ChatGPT plugin lets a person use OpenAI models in conversations with their ChatGPT plan. Turn it on in **Plugins**, press **Sign in with ChatGPT** on its page, and finish signing in on OpenAI's page in a browser on the Host machine. While the sign-in is stored, model selectors list OpenAI models under **OpenAI (ChatGPT)** and usage counts against that plan; signing out deletes the sign-in and removes those models. The [pi-ai adapter](../../llm/llm-pi-ai/README.md) owns the sign-in flow, the stored sign-in, and request authentication. The installation ships the plugin switched off.
+The ChatGPT plugin lets a person use OpenAI models in conversations with their ChatGPT plan. Turn it on in **Plugins**, press **Sign in with ChatGPT** on its page, and finish signing in on OpenAI's page in a browser on the Host machine. While the sign-in is stored, model selectors list that account's OpenAI models under **OpenAI (ChatGPT)** and usage counts against that plan; signing out deletes the sign-in and removes those models. The [pi-ai adapter](../../llm/llm-pi-ai/README.md) owns the sign-in flow, the stored sign-in, and request authentication. The installation ships the plugin switched off.
 
 ## Table of Contents
 
@@ -49,13 +49,13 @@ Sign-out deletes only a ChatGPT sign-in: an API key stored in the same record st
 
 ### Use OpenAI models
 
-While a ChatGPT sign-in is stored, model selectors list the adapter's installed `openai` catalog under **OpenAI (ChatGPT)**, and requests to those models authenticate with the sign-in. The route disappears when the sign-in is deleted, here or anywhere else, and when the plugin is turned off.
+While a ChatGPT sign-in is stored, model selectors list the models OpenAI lists for the signed-in account under **OpenAI (ChatGPT)**, and requests to those models authenticate with the sign-in. The plugin asks OpenAI for that list with the sign-in's own token when a person signs in and each time the adapter stores a refreshed token, and keeps the latest answer in the credentials store for a start where the token has expired. A model newer than the adapter's installed catalog is offered too, with the context window, input kinds and reasoning efforts the list states. The route disappears when the sign-in is deleted, here or anywhere else, when the account lists no model, and when the plugin is turned off.
 
 A route key selects one profile, so while a person is signed in the plugin's route replaces an `openai` provider they added on the **Models** page: that provider is not used and its card is not shown. It serves again, with its card, once the sign-in is gone. The section says so while signed in.
 
 ### Turn off
 
-Turning the plugin off withdraws the section and the route and cancels a running sign-in. The stored sign-in stays in the credentials store, so turning the plugin on again reuses it. To delete it, sign out while the plugin is on, or delete the `llm-pi-ai/openai` record from `$DSH_HOME/.credentials.yaml` as the [local credentials provider](../../credentials/credentials-local/README.md) documents.
+Turning the plugin off withdraws the section and the route and cancels a running sign-in. The stored sign-in stays in the credentials store, so turning the plugin on again reuses it. To delete it, sign out while the plugin is on, or delete the `llm-pi-ai/openai` and `chatgpt/models` records from `$DSH_HOME/.credentials.yaml` as the [local credentials provider](../../credentials/credentials-local/README.md) documents.
 
 -----
 
@@ -69,7 +69,8 @@ Turning the plugin off withdraws the section and the route and cancels a running
 
 - **The stored sign-in.** `ChatGptAccount` reads `credentials.describeRecord('llm-pi-ai/openai')` when the plugin loads and after each `credentials/record-updated` event for that record. A `grant` record is a ChatGPT sign-in; an `api-key` record or no record is not.
 - **The account.** `ctx.connectorAccounts.register` puts the account on the bundle page under the key `@autolecture/dsh-chatgpt` with the operations `connect` and `sign-out`. `connect` returns an operation identity at once and runs `ctx.authorization.begin({ key: 'llm-pi-ai/openai', method: 'oauth' })` behind it: a notice that carries a URL becomes the operation's `authorizationUrl`, which the [account surfaces](../../client/ui-connector-account/README.md) open in the browser that started the operation, and the notice after it moves the section to Signing in. `cancel` aborts the attempt's signal. `sign-out` deletes the record when it holds a grant.
-- **The route.** While the account reads a stored sign-in, `ctx.piAiProviders.register('openai', { displayName: 'OpenAI (ChatGPT)' })` holds the route; the returned disposer withdraws it. The profile names no key, so the adapter authenticates with the stored sign-in. The row follows the adapter's row in the composed entry list, which is why it replaces a dictionary entry for `openai`, as the adapter's [route rules](../../llm/llm-pi-ai/README.md#add-a-route-from-another-composition-layer) describe.
+- **The account's models.** `AccountModels` in [`src/models.ts`](src/models.ts) reads the sign-in's record after each of its changes. When the token has not expired and has not been asked with before, it sends `GET https://api.openai.com/v1/models` with that token, keeps the entries whose `visibility` is `list` in the server's order, and stores them in the `chatgpt/models` record in the answer's own fields. A failed request leaves the known list in place and is repeated the next time the section is looked at. The record is deleted when the sign-in is gone.
+- **The route.** While the account reads a stored sign-in and knows its account's models, `ctx.piAiProviders.register('openai', { displayName: 'OpenAI (ChatGPT)', models })` holds the route, and the registration's `replace` follows a changed list; the returned disposer withdraws it. The `models` list replaces the adapter's installed `openai` catalog, which holds every model an API key can call. The profile names no key, so the adapter authenticates with the stored sign-in. The row follows the adapter's row in the composed entry list, which is why it replaces a dictionary entry for `openai`, as the adapter's [route rules](../../llm/llm-pi-ai/README.md#add-a-route-from-another-composition-layer) describe.
 
 The flow asks one question: it wants the final redirect URL pasted in case the local callback does not arrive, and it races that answer against the callback. The account registry has no place to ask it, so the plugin leaves the question unanswered, and declines nothing, since a declined question ends the attempt as cancelled. The pending answer rejects only when the flow withdraws the question or the attempt is cancelled, which is when the flow closes its callback port.
 
@@ -79,6 +80,7 @@ Before it starts the flow, `connect` binds and releases `127.0.0.1:1455`. A port
 |---|---|
 | [`src/index.ts`](src/index.ts) | The plugin: the account registration and the `openai` route |
 | [`src/account.ts`](src/account.ts) | The account source, its sign-in and sign-out, and the section's display |
+| [`src/models.ts`](src/models.ts) | The signed-in account's model list: the request to OpenAI and the kept record |
 | [`src/locales.ts`](src/locales.ts) | The section's text in eight languages |
 
 </details>
@@ -110,8 +112,8 @@ None; signing in or out changes no model-visible text.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- A completed sign-in and a model request authenticated with it have not been run against OpenAI. Specs cover them with a stand-in for the flow, and the real flow has been run up to the sign-in page.
-- The selectors list the adapter's whole installed `openai` catalog. The plugin does not check which of those models a given ChatGPT plan includes.
+- The sign-in and the model list request have each been run against OpenAI once by hand. A model request authenticated with the sign-in has not been verified here. Specs use stand-ins for the flow and for OpenAI's catalog.
+- The list is asked for only with a token that has not expired, and the plugin does not refresh tokens. At a start where the token has expired, the kept list serves until the adapter refreshes the token for the first request; a sign-in whose list was never loaded offers no model until the person signs out and in again. A reasoning effort the adapter has no level for, such as `ultra`, is not offered.
 - The redirect URL cannot be pasted, so a sign-in completes only through the callback on `http://127.0.0.1:1455`: the browser must run on the Host machine, and a Web Host reached from another machine cannot finish a sign-in.
 - A sign-in has no time limit. One that is left waiting holds port 1455 until it is cancelled, the plugin is turned off, or the Host exits; the Codex CLI cannot sign in on that machine meanwhile.
 - While a person is signed in, an `openai` provider they added on the Models page is replaced, not offered beside the ChatGPT route.
@@ -126,7 +128,7 @@ None; signing in or out changes no model-visible text.
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-Specs run the account against the real credentials store and authorization seam with a stand-in for the OpenAI flow that reports a sign-in page, asks its question, and commits a sign-in when the test delivers the callback. A second file loads the plugin beside the real account registry and the pi-ai adapter to check the section's entry and that the `openai` route exists exactly while a sign-in is stored. No spec contacts OpenAI.
+Specs run the account against the real credentials store and authorization seam with a stand-in for the OpenAI flow that reports a sign-in page, asks its question, and commits a sign-in when the test delivers the callback. A second file loads the plugin beside the real account registry and the pi-ai adapter to check the section's entry and that the `openai` route serves exactly the models of the account's list while a sign-in is stored. A third covers the list itself: reading OpenAI's answer, the kept record, and asking once per token. OpenAI's catalog is a stand-in for `fetch`; no spec contacts OpenAI.
 
 This package belongs to the AutoLecture product branch, not to upstream DSH. Like the branch's other `@autolecture/*` packages it has no `tsconfig.base.json` path mapping, so a running Host loads `lib/index.js`: compile and bundle the package after a source change.
 
