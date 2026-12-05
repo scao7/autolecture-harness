@@ -279,8 +279,12 @@
     - id: cordis-client-runner
       name: '@deepseek-ai/dsh-cordis-client-runner'
 
+    # AutoLecture Harness opens in the dark palette. The Appearance row in
+    # General settings still switches it, and the profile keeps that choice.
     - id: ui-theme
       name: '@deepseek-ai/dsh-client-ui-theme'
+      config:
+        preference: dark
 
     - id: locale
       name: '@deepseek-ai/dsh-client-locale'
