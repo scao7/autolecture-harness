@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The AutoLecture plugin registers one MCP server named `autolecture` with the Host's shared [MCP manager](../../mcp/mcp-manager/README.md), from one of two places. `cloud` mode, the default, uses the hosted AutoLecture server, which the user connects with an AutoLecture account. `local` mode starts al-mcp on this computer as a stdio server, with no sign-in. Tools are `mcp__autolecture__*` in both, and only one mode runs. The plugin's page on the **Plugins** page shows the mode and, in `local` mode, whether al-mcp started and how many tools it gives. There, `/workpage` opens a film's work page in the right Sidebar's Browser.
+The AutoLecture plugin registers one MCP server named `autolecture` with the Host's shared [MCP manager](../../mcp/mcp-manager/README.md), from one of two places. `cloud` mode, the default, uses the hosted AutoLecture server, which the user connects with an AutoLecture account. `local` mode starts al-mcp on this computer as a stdio server, with no sign-in. Tools are `mcp__autolecture__*` in both, and only one mode runs. The plugin's page on the **Plugins** page shows the mode and, in `local` mode, whether al-mcp started and how many tools it gives. `/workpage` opens a film's work page beside the conversation.
 
 ## Table of Contents
 
@@ -54,7 +54,16 @@ A failed start shows one sentence that names the command, followed by the manage
 
 ### Open a film's work page
 
-In `local` mode, type `/workpage` in a conversation to open the work page of the conversation's folder, or `/workpage <folder>` for another folder. The work page is al-mcp's canvas: a page on `127.0.0.1` that shows every picture, clip, sound, and cut the folder holds. It opens in a Browser tab in the right Sidebar, beside the conversation, and the command leaves a row with the address. No model call is made. When the agent calls `open_canvas` itself and gives the address as a link, that link opens in the same Browser while the [link preference](../../client/ui-chat/README.md) selects **In-App Sidebar**.
+Type `/workpage` in a conversation. The page opens in the right Sidebar, beside the conversation, and no model call is made.
+
+| Mode | `/workpage` | `/workpage <name>` | Opens in |
+|---|---|---|---|
+| `cloud` | The list of your films | The film in that folder on the AutoLecture server | This plugin's work page tab |
+| `local` | The conversation's folder | That folder on this computer | A Browser tab |
+
+In `cloud` mode the page is the server's view of the film, to look at only: every picture, clip, sound, and cut, with playback. The server gives the view an address that opens with no sign-in and ends after some hours. Whoever holds that address can look at every film of the account until it ends, so the plugin keeps it out of the conversation, the Session, and the saved tab. The command answers with the film's name, and the tab asks the Host for the address each time it draws. A tab restored after a restart gets a new address, and so does every repeated `/workpage` for the same film. When a page says its link no longer works, type `/workpage` for that film again. A server that does not offer the view yet makes the command say so and name the signed-in address to open in a browser.
+
+In `local` mode the work page is al-mcp's canvas: a page on `127.0.0.1` that shows every picture, clip, sound, and cut the folder holds. The command leaves a row with the address. When the agent calls `open_canvas` itself and gives the address as a link, that link opens in the same Browser while the [link preference](../../client/ui-chat/README.md) selects **In-App Sidebar**.
 
 ### Configure
 
@@ -77,11 +86,13 @@ In `local` mode, type `/workpage` in a conversation to open the work page of the
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The Host half, [`src/index.ts`](src/index.ts), holds one effect that registers everything of the mode that is on: the server with `ctx.mcpManager.register('autolecture', …)`, the Plugins page section, the system prompt section, and in `local` mode the `/workpage` command. A `loader/volatile-update` event disposes that effect and starts it again, one change after another, so the manager unmounts the old server before the other registers under the same name.
+The Host half, [`src/index.ts`](src/index.ts), holds one effect that registers everything of the mode that is on: the server with `ctx.mcpManager.register('autolecture', …)`, the Plugins page section, the system prompt section, and the `/workpage` command of that mode. A `loader/volatile-update` event disposes that effect and starts it again, one change after another, so the manager unmounts the old server before the other registers under the same name.
 
 In `cloud` mode the section is the shared [MCP account](../../mcp/mcp-account/README.md) with the fixed credential key `mcp-client/autolecture`. In `local` mode [`src/local.ts`](src/local.ts) registers its own account with the [connector account registry](../../client/ui-connector-account/README.md) under the key `@autolecture/dsh-autolecture:local`: it reads the server's status from `ctx.mcpManager.list()`, follows `mcp-manager/status`, and maps a failed start to a sentence by the error the manager reports (`ENOENT`, `EACCES`, or anything else). Its one operation, `restart`, calls `ctx.mcpManager.restart('autolecture')`.
 
-[`src/work-page.ts`](src/work-page.ts) answers `/workpage` by starting a second, short-lived al-mcp process and calling its `open_canvas` tool, because a managed server's tools are callable only from an agent turn. al-mcp starts the canvas server detached and reuses a live one, so the page outlives that process. The browser half, [`src/client/index.ts`](src/client/index.ts), registers the row page in `plugins.row.config` under `@autolecture/dsh-autolecture#autolecture` over `ctx.configForms.get('autolecture')`, and on `command/executed` opens the address a successful `/workpage` names with `ctx.sidebarRight.openTab('browser', …)`; without the Browser it opens a new window.
+Both modes ask the server's `open_canvas` tool through `ctx.tools.execute()` in [`src/open-canvas.ts`](src/open-canvas.ts), on the connection the MCP manager already holds. The call is standalone, with no Agent and no `log`, so it writes no Session events. In `cloud` mode [`src/cloud-work-page.ts`](src/cloud-work-page.ts) asks with `embed: true`. `pickWorkPage` accepts only an address under `/v/` on the configured server's own origin. The command and the route `GET /api/autolecture/work-page?film=…`, registered with `ctx.connection.fetch` inside Connection's authentication fence, share that function; the route answers `{ url }` or `{ refused }` with `cache-control: no-store`. The browser half registers the tab type `autolecture-work-page` with `ctx.sidebarRightTabs` for `dsh-resource://autolecture-work-page/**` addresses, which carry the film's name, and its body in `sidebar.right.pane.tab`. [`src/client/WorkPageTab.tsx`](src/client/WorkPageTab.tsx) frames the address with `sandbox="allow-scripts allow-same-origin"` and `referrerPolicy="no-referrer"`, and asks again on every navigation to the tab.
+
+In `local` mode [`src/work-page.ts`](src/work-page.ts) asks the running al-mcp for the folder and answers with the address on `127.0.0.1`. al-mcp starts the canvas server detached and reuses a live one. The browser half, [`src/client/index.ts`](src/client/index.ts), registers the row page in `plugins.row.config` under `@autolecture/dsh-autolecture#autolecture` over `ctx.configForms.get('autolecture')`, and on `command/executed` opens what a successful `/workpage` names: the film's tab with `ctx.sidebarRight.openResource(…)` in `cloud` mode, and the address with `ctx.sidebarRight.openTab('browser', …)` in `local` mode, or a new window without the Browser.
 
 </details>
 
@@ -95,7 +106,9 @@ In `cloud` mode the section is the shared [MCP account](../../mcp/mcp-account/RE
 - [MCP client](../../mcp/mcp-client/README.md) — stdio and Streamable HTTP transports, startup budget, and reconnect policy.
 - [MCP account service](../../mcp/mcp-account/README.md) — the cloud account section.
 - [Connector account surfaces](../../client/ui-connector-account/README.md) — the section, tag, and buttons both modes show.
-- [Sidebar Browser](../../client/ui-sidebar-browser/README.md) — the tab that shows the work page.
+- [Right Sidebar](../../client/ui-sidebar-right/README.md) — the tab registry the cloud work page tab registers with.
+- [Sidebar Browser](../../client/ui-sidebar-browser/README.md) — the tab that shows the work page of a folder on this computer.
+- [Tools](../../core/tools/README.md) — `ctx.tools.execute()`, which `/workpage` calls outside a turn.
 - [Commands](../../interaction/commands/README.md) — how `/workpage` is registered and run.
 
 -----
@@ -112,7 +125,7 @@ While the plugin is loaded, the system prompt contains one of the two texts belo
 ##### Guidance text in `cloud` mode
 
 ```markdown
-Tools named `mcp__autolecture__*` come from the AutoLecture plugin. In user-facing replies, call it AutoLecture, not MCP. AutoLecture runs on the AutoLecture server here: files live in the user's folder on that server, and every path is written from the top of that folder, not as a path on this computer. If no `mcp__autolecture__*` tool appears in your tool list, AutoLecture is not connected yet; ask the user to connect it on the AutoLecture plugin page in Plugins.
+Tools named `mcp__autolecture__*` come from the AutoLecture plugin. In user-facing replies, call it AutoLecture, not MCP. AutoLecture runs on the AutoLecture server here: files live in the user's folder on that server, and every path is written from the top of that folder, not as a path on this computer. The user sees a film's work page beside the conversation by typing /workpage and the film's folder name, or /workpage alone for the list of their films; suggest that when they want to look at a film. Do not call `mcp__autolecture__open_canvas` with `embed` yourself: the address it gives lets anyone who has it look at the user's films, and it must not go into a message. If no `mcp__autolecture__*` tool appears in your tool list, AutoLecture is not connected yet; ask the user to connect it on the AutoLecture plugin page in Plugins.
 ```
 
 ##### Guidance text in `local` mode
@@ -123,7 +136,7 @@ Tools named `mcp__autolecture__*` come from the AutoLecture plugin. In user-faci
 
 #### Token effect
 
-The `cloud` text adds about 110 tokens and the `local` text about 160 tokens to every request while the plugin is loaded.
+The `cloud` text adds about 190 tokens and the `local` text about 160 tokens to every request while the plugin is loaded.
 
 #### KV Cache effect
 
@@ -148,9 +161,13 @@ The tools and instructions appear when the server connects and disappear when it
 <a id="known-limitations-and-deferred-work"></a>
 
 - Only one mode runs at a time. Films made in one mode are not visible in the other.
-- `/workpage` exists only in `local` mode, and each run opens another Browser tab.
-- The work page shows stills, records, and links. The local canvas has no video or audio playback.
-- The work page is a page on `127.0.0.1` of the Host, so the browser must run on the Host machine.
+- In `local` mode each `/workpage` opens another Browser tab, and the canvas shows stills, records, and links with no video or audio playback.
+- In `local` mode the work page is a page on `127.0.0.1` of the Host, so the browser must run on the Host machine. The cloud view may be framed only by a page on `127.0.0.1` or `localhost`, so the browser must reach the Host under one of those names.
+- `/workpage` needs `toolLoading: eager`, the default: with `on-demand` the tool it calls is not registered until an agent loads it.
+- A first `/workpage` in `cloud` mode asks the server twice: once by the command, to say plainly when there is no page, and once by the tab.
+- A cloud page whose address ended keeps what it had drawn; the server's notice shows only when the page loads again.
+- The cloud work page tab is an `<iframe>` in both shells. Whether the server's framing rule admits the Desktop shell's page is not checked.
+- If an agent calls `open_canvas` with `embed` itself, the address is in the tool's answer and in the Session. The guidance tells it not to.
 - A start that fails with a Python error shows only that al-mcp did not answer; the section tells the user to run the command with `--version` in a terminal to see the error.
 - The cloud grant stays in the credentials store while `local` mode is on, and is used again after switching back.
 - The command's text is English only, because command results are not localized.
@@ -161,6 +178,6 @@ The tools and instructions appear when the server connects and disappear when it
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-[`tests/local.spec.ts`](tests/local.spec.ts) pins what the section shows for each server status and the sentence for each start failure. Both modes, the mode switch, `/workpage`, and the work page inside the Browser were checked by hand against a scratch `DSH_HOME` and a film folder made with ffmpeg; no spec starts al-mcp.
+[`tests/local.spec.ts`](tests/local.spec.ts) pins what the section shows for each server status and the sentence for each start failure. [`tests/cloud-work-page.spec.ts`](tests/cloud-work-page.spec.ts) pins which address the cloud work page accepts and that the command's text and the tab's address carry only the film's name. Both modes, the mode switch, `/workpage`, and the work pages were checked by hand against a scratch `DSH_HOME`: `local` with a film folder made with ffmpeg, and `cloud` with a copy of the server's front door on this computer and a test member. No spec starts al-mcp or a server.
 
 </details>

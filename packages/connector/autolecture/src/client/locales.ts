@@ -1,4 +1,4 @@
-/** Copy of the AutoLecture row page on the Plugins page. */
+/** Copy of the AutoLecture row page on the Plugins page and of the cloud work page tab. */
 
 /** Locale namespace of the AutoLecture plugin's browser half. */
 export const NS = 'autolecture'
@@ -21,6 +21,11 @@ export const en = {
   'save': 'Save',
   'saving': 'Saving…',
   'saveFailed': 'The deployment did not accept these values; they were left for you to correct.',
+  'workPage.films': 'AutoLecture films',
+  'workPage.asking': 'Opening the work page…',
+  'workPage.unavailable': 'The work page did not open. AutoLecture may not be connected: look at the AutoLecture plugin page in Plugins, then try again.',
+  'workPage.retry': 'Try again',
+  'workPage.frame': 'AutoLecture work page',
 }
 
 /** Every key the row page renders. */
@@ -44,6 +49,11 @@ export const zh = {
   'save': '保存',
   'saving': '保存中…',
   'saveFailed': '本部署没有接受这些值，已保留供你修改。',
+  'workPage.films': 'AutoLecture 的片子',
+  'workPage.asking': '正在打开作品页…',
+  'workPage.unavailable': '作品页没有打开。可能是 AutoLecture 还没连接：到「插件」里的 AutoLecture 页面看一下，然后重试。',
+  'workPage.retry': '重试',
+  'workPage.frame': 'AutoLecture 作品页',
 } satisfies Record<AutoLectureKey, string>
 
 /** Japanese copy. */
@@ -64,6 +74,11 @@ export const ja = {
   'save': '保存',
   'saving': '保存中…',
   'saveFailed': 'デプロイがこれらの値を受け付けませんでした。修正のため残されています。',
+  'workPage.films': 'AutoLecture の作品',
+  'workPage.asking': '作品ページを開いています…',
+  'workPage.unavailable': '作品ページを開けませんでした。AutoLecture が接続されていない可能性があります。「プラグイン」の AutoLecture ページを確認してから、もう一度お試しください。',
+  'workPage.retry': '再試行',
+  'workPage.frame': 'AutoLecture 作品ページ',
 } satisfies Record<AutoLectureKey, string>
 
 /** Spanish copy. */
@@ -84,6 +99,11 @@ export const es = {
   'save': 'Guardar',
   'saving': 'Guardando…',
   'saveFailed': 'El despliegue no aceptó estos valores; quedaron para que usted los corrigiera.',
+  'workPage.films': 'Películas de AutoLecture',
+  'workPage.asking': 'Abriendo la página de trabajo…',
+  'workPage.unavailable': 'La página de trabajo no se abrió. Puede que AutoLecture no esté conectado: revisa la página de AutoLecture en Complementos y vuelve a intentarlo.',
+  'workPage.retry': 'Reintentar',
+  'workPage.frame': 'Página de trabajo de AutoLecture',
 } satisfies Record<AutoLectureKey, string>
 
 /** French copy. */
@@ -104,6 +124,11 @@ export const fr = {
   'save': 'Enregistrer',
   'saving': 'Sauvegarde…',
   'saveFailed': 'Le déploiement n\'a pas accepté ces valeurs ; ils vous ont été laissés à corriger.',
+  'workPage.films': 'Films AutoLecture',
+  'workPage.asking': 'Ouverture de la page de travail…',
+  'workPage.unavailable': 'La page de travail ne s\'est pas ouverte. AutoLecture n\'est peut-être pas connecté : consultez la page AutoLecture dans Plugins, puis réessayez.',
+  'workPage.retry': 'Réessayer',
+  'workPage.frame': 'Page de travail AutoLecture',
 } satisfies Record<AutoLectureKey, string>
 
 /** German copy. */
@@ -124,6 +149,11 @@ export const de = {
   'save': 'Speichern',
   'saving': 'Speichern…',
   'saveFailed': 'Die Bereitstellung hat diese Werte nicht akzeptiert. Sie mussten sie korrigieren.',
+  'workPage.films': 'AutoLecture-Filme',
+  'workPage.asking': 'Die Arbeitsseite wird geöffnet…',
+  'workPage.unavailable': 'Die Arbeitsseite wurde nicht geöffnet. Möglicherweise ist AutoLecture nicht verbunden: Sehen Sie auf der AutoLecture-Seite unter Plugins nach und versuchen Sie es erneut.',
+  'workPage.retry': 'Erneut versuchen',
+  'workPage.frame': 'AutoLecture-Arbeitsseite',
 } satisfies Record<AutoLectureKey, string>
 
 /** Russian copy. */
@@ -144,6 +174,11 @@ export const ru = {
   'save': 'Сохранить',
   'saving': 'Сохранение…',
   'saveFailed': 'Развертывание не приняло эти значения; их оставили вам на исправление.',
+  'workPage.films': 'Фильмы AutoLecture',
+  'workPage.asking': 'Открываем рабочую страницу…',
+  'workPage.unavailable': 'Рабочая страница не открылась. Возможно, AutoLecture не подключён: проверьте страницу AutoLecture в разделе «Плагины» и повторите попытку.',
+  'workPage.retry': 'Повторить',
+  'workPage.frame': 'Рабочая страница AutoLecture',
 } satisfies Record<AutoLectureKey, string>
 
 /** Portuguese copy. */
@@ -164,4 +199,9 @@ export const pt = {
   'save': 'Salvar',
   'saving': 'Salvando…',
   'saveFailed': 'A implantação não aceitou esses valores; eles foram deixados para você corrigir.',
+  'workPage.films': 'Filmes do AutoLecture',
+  'workPage.asking': 'Abrindo a página de trabalho…',
+  'workPage.unavailable': 'A página de trabalho não abriu. Talvez o AutoLecture não esteja conectado: veja a página do AutoLecture em Plugins e tente de novo.',
+  'workPage.retry': 'Tentar de novo',
+  'workPage.frame': 'Página de trabalho do AutoLecture',
 } satisfies Record<AutoLectureKey, string>

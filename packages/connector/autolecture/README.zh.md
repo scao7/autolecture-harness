@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-AutoLecture 插件把一个名为 `autolecture` 的 MCP 服务器注册到 Host 共用的 [MCP 管理器](../../mcp/mcp-manager/README.zh.md)，来源有两处，二选一。`cloud` 模式是默认值，用托管的 AutoLecture 服务器，用户用 AutoLecture 账号连接。`local` 模式在这台电脑上把 al-mcp 作为 stdio 服务器启动，不用登录。两种模式下工具名都是 `mcp__autolecture__*`，同一时间只运行一种。插件在**插件**页面上的详情页显示当前模式；`local` 模式下还显示 al-mcp 有没有启动、提供多少个工具。这时 `/workpage` 把片子的作品页打开在右侧栏的浏览器里。
+AutoLecture 插件把一个名为 `autolecture` 的 MCP 服务器注册到 Host 共用的 [MCP 管理器](../../mcp/mcp-manager/README.zh.md)，来源有两处，二选一。`cloud` 模式是默认值，用托管的 AutoLecture 服务器，用户用 AutoLecture 账号连接。`local` 模式在这台电脑上把 al-mcp 作为 stdio 服务器启动，不用登录。两种模式下工具名都是 `mcp__autolecture__*`，同一时间只运行一种。插件在**插件**页面上的详情页显示当前模式；`local` 模式下还显示 al-mcp 有没有启动、提供多少个工具。`/workpage` 把片子的作品页打开在对话旁边。
 
 ## 目录
 
@@ -54,7 +54,16 @@ AutoLecture 插件把一个名为 `autolecture` 的 MCP 服务器注册到 Host 
 
 ### 打开片子的作品页
 
-`local` 模式下，在对话里输入 `/workpage` 打开这个对话所在文件夹的作品页，或输入 `/workpage <folder>` 打开别的文件夹。作品页就是 al-mcp 的画布：`127.0.0.1` 上的一个页面，显示文件夹里的每张图、每段片子、每条声音和每次剪辑。它打开在右侧栏的浏览器标签里，就在对话旁边，命令还会留下一行带地址的记录。不会调用模型。Agent 自己调用 `open_canvas` 并把地址写成链接时，只要[链接偏好](../../client/ui-chat/README.zh.md)选的是**应用内侧边栏**，这个链接也在同一个浏览器里打开。
+在对话里输入 `/workpage`。页面打开在右侧栏，就在对话旁边，不会调用模型。
+
+| 模式 | `/workpage` | `/workpage <name>` | 打开在 |
+|---|---|---|---|
+| `cloud` | 你的片子列表 | AutoLecture 服务器上那个文件夹里的片子 | 本插件的作品页标签 |
+| `local` | 对话所在的文件夹 | 这台电脑上的那个文件夹 | 浏览器标签 |
+
+`cloud` 模式下，页面是服务器给出的这部片子的只读视图：每张图、每段片子、每条声音和每次剪辑，可以播放。服务器给这个视图一个不用登录就能打开的地址，几小时后失效。失效之前，谁拿到这个地址，谁就能看这个账号的所有片子，所以插件不让它进入对话、Session 和保存下来的标签。命令只回答片名，标签每次绘制时向 Host 要地址。重启后恢复的标签会拿到新地址，对同一部片子再次输入 `/workpage` 也一样。页面提示链接已失效时，对这部片子再输入一次 `/workpage`。服务器还不提供这个视图时，命令会说明，并给出登录后在浏览器里打开的地址。
+
+`local` 模式下，作品页就是 al-mcp 的画布：`127.0.0.1` 上的一个页面，显示文件夹里的每张图、每段片子、每条声音和每次剪辑。命令会留下一行带地址的记录。Agent 自己调用 `open_canvas` 并把地址写成链接时，只要[链接偏好](../../client/ui-chat/README.zh.md)选的是**应用内侧边栏**，这个链接也在同一个浏览器里打开。
 
 ### 配置
 
@@ -77,11 +86,13 @@ AutoLecture 插件把一个名为 `autolecture` 的 MCP 服务器注册到 Host 
 <details>
 <summary>实现内部机制——点击展开</summary>
 
-Host 侧的 [`src/index.ts`](src/index.ts) 用一个 effect 注册当前模式的全部内容：用 `ctx.mcpManager.register('autolecture', …)` 注册服务器、插件页面上的区块、系统提示词里的一节，`local` 模式下还有 `/workpage` 命令。收到 `loader/volatile-update` 事件时，它先撤掉这个 effect 再重新开始，改动一个接一个地处理，这样管理器先卸下旧服务器，另一种才用同一个名字注册。
+Host 侧的 [`src/index.ts`](src/index.ts) 用一个 effect 注册当前模式的全部内容：用 `ctx.mcpManager.register('autolecture', …)` 注册服务器、插件页面上的区块、系统提示词里的一节，以及该模式的 `/workpage` 命令。收到 `loader/volatile-update` 事件时，它先撤掉这个 effect 再重新开始，改动一个接一个地处理，这样管理器先卸下旧服务器，另一种才用同一个名字注册。
 
 `cloud` 模式下，区块是共用的 [MCP 账号](../../mcp/mcp-account/README.zh.md)，凭据 key 固定为 `mcp-client/autolecture`。`local` 模式下，[`src/local.ts`](src/local.ts) 用 key `@autolecture/dsh-autolecture:local` 向[连接器账号注册表](../../client/ui-connector-account/README.zh.md)注册自己的账号：它从 `ctx.mcpManager.list()` 读服务器状态，跟随 `mcp-manager/status`，并按管理器报告的错误（`ENOENT`、`EACCES` 或其他）把启动失败写成一句话。它只有一个操作 `restart`，调用 `ctx.mcpManager.restart('autolecture')`。
 
-[`src/work-page.ts`](src/work-page.ts) 处理 `/workpage` 时另起一个短命的 al-mcp 进程，调用它的 `open_canvas` 工具，因为受管服务器的工具只能在 Agent 回合里调用。al-mcp 把画布服务器作为独立进程启动，已有活着的就复用，所以页面在那个进程退出后还在。浏览器侧的 [`src/client/index.ts`](src/client/index.ts) 在 `plugins.row.config` 里用 key `@autolecture/dsh-autolecture#autolecture` 注册行页面，数据来自 `ctx.configForms.get('autolecture')`；收到 `command/executed` 时，用 `ctx.sidebarRight.openTab('browser', …)` 打开成功的 `/workpage` 给出的地址，没有浏览器标签时改开新窗口。
+两种模式都在 [`src/open-canvas.ts`](src/open-canvas.ts) 里通过 `ctx.tools.execute()`、在 MCP 管理器已有的连接上调用服务器的 `open_canvas` 工具。这是一次独立调用，不带 Agent 也不带 `log`，所以不写任何 Session 事件。`cloud` 模式下，[`src/cloud-work-page.ts`](src/cloud-work-page.ts) 带 `embed: true` 调用。`pickWorkPage` 只接受配置的服务器自身 origin 上、`/v/` 之下的地址。命令和路由 `GET /api/autolecture/work-page?film=…` 共用这个函数；路由用 `ctx.connection.fetch` 注册在 Connection 的认证范围之内，回答 `{ url }` 或 `{ refused }`，并带 `cache-control: no-store`。浏览器侧用 `ctx.sidebarRightTabs` 为 `dsh-resource://autolecture-work-page/**` 地址注册标签类型 `autolecture-work-page`，地址里只有片名；标签主体注册在 `sidebar.right.pane.tab`。[`src/client/WorkPageTab.tsx`](src/client/WorkPageTab.tsx) 用 `sandbox="allow-scripts allow-same-origin"` 和 `referrerPolicy="no-referrer"` 嵌入这个地址，每次导航到这个标签都重新要一次。
+
+`local` 模式下，[`src/work-page.ts`](src/work-page.ts) 向正在运行的 al-mcp 要这个文件夹的页面，回答 `127.0.0.1` 上的地址。al-mcp 把画布服务器作为独立进程启动，已有活着的就复用。浏览器侧的 [`src/client/index.ts`](src/client/index.ts) 在 `plugins.row.config` 里用 key `@autolecture/dsh-autolecture#autolecture` 注册行页面，数据来自 `ctx.configForms.get('autolecture')`；收到 `command/executed` 时，打开成功的 `/workpage` 给出的内容：`cloud` 模式用 `ctx.sidebarRight.openResource(…)` 打开片子的标签，`local` 模式用 `ctx.sidebarRight.openTab('browser', …)` 打开地址，没有浏览器标签时改开新窗口。
 
 </details>
 
@@ -95,7 +106,9 @@ Host 侧的 [`src/index.ts`](src/index.ts) 用一个 effect 注册当前模式�
 - [MCP 客户端](../../mcp/mcp-client/README.zh.md)——stdio 与 Streamable HTTP 传输、启动时限和重连策略。
 - [MCP 账号服务](../../mcp/mcp-account/README.zh.md)——云端账号区块。
 - [连接器账号界面](../../client/ui-connector-account/README.zh.md)——两种模式都用的区块、标签和按钮。
-- [侧栏浏览器](../../client/ui-sidebar-browser/README.zh.md)——显示作品页的标签。
+- [右侧栏](../../client/ui-sidebar-right/README.zh.md)——云端作品页标签注册到的标签注册表。
+- [侧栏浏览器](../../client/ui-sidebar-browser/README.zh.md)——显示这台电脑上文件夹的作品页的标签。
+- [工具](../../core/tools/README.zh.md)——`ctx.tools.execute()`，`/workpage` 在回合之外调用它。
 - [命令](../../interaction/commands/README.zh.md)——`/workpage` 如何注册和执行。
 
 -----
@@ -112,7 +125,7 @@ Host 侧的 [`src/index.ts`](src/index.ts) 用一个 effect 注册当前模式�
 ##### `cloud` 模式的指引文本
 
 ```markdown
-Tools named `mcp__autolecture__*` come from the AutoLecture plugin. In user-facing replies, call it AutoLecture, not MCP. AutoLecture runs on the AutoLecture server here: files live in the user's folder on that server, and every path is written from the top of that folder, not as a path on this computer. If no `mcp__autolecture__*` tool appears in your tool list, AutoLecture is not connected yet; ask the user to connect it on the AutoLecture plugin page in Plugins.
+Tools named `mcp__autolecture__*` come from the AutoLecture plugin. In user-facing replies, call it AutoLecture, not MCP. AutoLecture runs on the AutoLecture server here: files live in the user's folder on that server, and every path is written from the top of that folder, not as a path on this computer. The user sees a film's work page beside the conversation by typing /workpage and the film's folder name, or /workpage alone for the list of their films; suggest that when they want to look at a film. Do not call `mcp__autolecture__open_canvas` with `embed` yourself: the address it gives lets anyone who has it look at the user's films, and it must not go into a message. If no `mcp__autolecture__*` tool appears in your tool list, AutoLecture is not connected yet; ask the user to connect it on the AutoLecture plugin page in Plugins.
 ```
 
 ##### `local` 模式的指引文本
@@ -123,7 +136,7 @@ Tools named `mcp__autolecture__*` come from the AutoLecture plugin. In user-faci
 
 #### Token 影响
 
-插件加载期间，`cloud` 文本给每次请求增加约 110 个 token，`local` 文本约 160 个。
+插件加载期间，`cloud` 文本给每次请求增加约 190 个 token，`local` 文本约 160 个。
 
 #### KV Cache 影响
 
@@ -148,9 +161,13 @@ Tools named `mcp__autolecture__*` come from the AutoLecture plugin. In user-faci
 <a id="known-limitations-and-deferred-work"></a>
 
 - 同一时间只运行一种模式。在一种模式下做的片子，在另一种模式下看不到。
-- `/workpage` 只在 `local` 模式下存在，每执行一次就多开一个浏览器标签。
-- 作品页显示静帧、记录和连线。本地画布不能播放视频或声音。
-- 作品页是 Host 的 `127.0.0.1` 上的页面，所以浏览器必须运行在 Host 所在的机器上。
+- `local` 模式下，每执行一次 `/workpage` 就多开一个浏览器标签；画布显示静帧、记录和连线，不能播放视频或声音。
+- `local` 模式下，作品页是 Host 的 `127.0.0.1` 上的页面，所以浏览器必须运行在 Host 所在的机器上。云端视图只允许 `127.0.0.1` 或 `localhost` 上的页面嵌入，所以浏览器必须用这两个名字之一访问 Host。
+- `/workpage` 需要默认的 `toolLoading: eager`：设为 `on-demand` 时，它要调用的工具在 Agent 加载之前没有注册。
+- `cloud` 模式下第一次 `/workpage` 会向服务器要两次：命令要一次，好在没有页面时说清楚；标签再要一次。
+- 地址失效后，云端页面仍显示已经画出的内容；服务器的提示要等页面重新加载才出现。
+- 云端作品页标签在两种外壳里都是 `<iframe>`。服务器的嵌入规则是否接受 Desktop 外壳的页面，没有检查过。
+- Agent 自己带 `embed` 调用 `open_canvas` 时，地址会出现在工具的回答和 Session 里。指引文本告诉它不要这样做。
 - 因 Python 报错而启动失败时，区块只显示 al-mcp 没有应答，并让用户在终端里带 `--version` 运行命令来看报错。
 - `local` 模式开启期间，云端的 grant 仍留在凭据存储里，切回去后继续使用。
 - 命令的文字只有英文，因为命令结果不做本地化。
@@ -161,6 +178,6 @@ Tools named `mcp__autolecture__*` come from the AutoLecture plugin. In user-faci
 <details>
 <summary>维护者工作上下文——点击展开</summary>
 
-[`tests/local.spec.ts`](tests/local.spec.ts) 固定了区块在每种服务器状态下显示什么，以及每种启动失败对应的那句话。两种模式、模式切换、`/workpage` 和浏览器标签里的作品页，都是用临时的 `DSH_HOME` 和一个用 ffmpeg 做的片子文件夹手工检查的；没有哪个 spec 会启动 al-mcp。
+[`tests/local.spec.ts`](tests/local.spec.ts) 固定了区块在每种服务器状态下显示什么，以及每种启动失败对应的那句话。[`tests/cloud-work-page.spec.ts`](tests/cloud-work-page.spec.ts) 固定了云端作品页接受哪个地址，以及命令的文字和标签的地址里只有片名。两种模式、模式切换、`/workpage` 和作品页，都是用临时的 `DSH_HOME` 手工检查的：`local` 用一个 ffmpeg 做的片子文件夹，`cloud` 用这台电脑上的一份服务器前门副本和一个测试会员。没有哪个 spec 会启动 al-mcp 或服务器。
 
 </details>

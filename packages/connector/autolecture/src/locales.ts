@@ -45,8 +45,8 @@ export const COPY: McpAccountCopy<ShippedText> = {
       en: 'Connecting to AutoLecture.',
     },
     connected: {
-      zh: '可以在对话中直接请 Agent 用 AutoLecture 做视频。工具在 AutoLecture 的服务器上运行，文件在你在服务器上的文件夹里。',
-      en: 'Ask the agent to use AutoLecture directly in a conversation. The tools run on the AutoLecture server, and files live in your folder there.',
+      zh: '可以在对话中直接请 Agent 用 AutoLecture 做视频。工具在 AutoLecture 的服务器上运行，文件在你在服务器上的文件夹里。在对话里输入 /workpage，可以在对话旁边看你的片子。',
+      en: 'Ask the agent to use AutoLecture directly in a conversation. The tools run on the AutoLecture server, and files live in your folder there. Type /workpage in a conversation to look at your films beside it.',
     },
     rejected: {
       zh: 'AutoLecture 不再接受当前授权，请重新连接。',

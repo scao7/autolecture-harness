@@ -34,16 +34,19 @@
       "path": "../../interaction/commands"
     },
     {
-      "path": "../../subprocess/subprocess"
-    },
-    {
       "path": "../../util/brand"
     },
     {
-      "path": "../../util/home-paths"
+      "path": "../../util/values"
     },
     {
-      "path": "../../util/values"
+      "path": "../../client/connection/tsconfig.host.json"
+    },
+    {
+      "path": "../../core/tools"
+    },
+    {
+      "path": "../../llm/llm"
     }
   ]
 }

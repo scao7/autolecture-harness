@@ -3,8 +3,8 @@
  * `cloud` registers the hosted server with the shared MCP manager, which owns connection, OAuth authorization, saved
  * grants, and sign-out. `local` has the manager start al-mcp on this computer as a stdio server. Both use the one
  * server name, so tool names stay `mcp__autolecture__*` and only one of them runs. The plugin tells the model where
- * files live in the mode that is on, shows that mode on its Plugins page while the account registry runs, and in
- * `local` registers `/workpage`, which opens a film's work page.
+ * files live in the mode that is on, shows that mode on its Plugins page while the account registry runs, and
+ * registers `/workpage`, which opens a film's work page beside the conversation.
  * @module @autolecture/dsh-autolecture
  */
 
@@ -16,11 +16,12 @@ import type {} from '@deepseek-ai/dsh-commands'
 import type {} from '@deepseek-ai/dsh-mcp-account'
 import type {} from '@deepseek-ai/dsh-mcp-manager'
 import type {} from '@deepseek-ai/dsh-system-prompt'
-import { expandHomePath } from '@deepseek-ai/dsh-home-paths'
+import { askCloudWorkPage, cloudWorkPageCommand, serveCloudWorkPage, type AskWorkPage } from './cloud-work-page.ts'
 import { localAccount } from './local.ts'
+import { askOpenCanvas } from './open-canvas.ts'
 import { COPY } from './locales.ts'
 import { PACKAGE_NAME, SERVER_NAME, type LocalServer } from './shared.ts'
-import { workPageCommand } from './work-page.ts'
+import { fromHome, workPageCommand } from './work-page.ts'
 
 export const name = 'autolecture'
 export const inject = ['mcpManager', 'systemPrompt']
@@ -32,6 +33,8 @@ const NAMING = 'Tools named `mcp__autolecture__*` come from the AutoLecture plug
 const GUIDANCE = {
   cloud: `${NAMING} AutoLecture runs on the AutoLecture server here: files live in the user's folder on that server, and every path is written`
     + ' from the top of that folder, not as a path on this computer.'
+    + ' The user sees a film\'s work page beside the conversation by typing /workpage and the film\'s folder name, or /workpage alone for the list of their films; suggest that when they want to look at a film.'
+    + ' Do not call `mcp__autolecture__open_canvas` with `embed` yourself: the address it gives lets anyone who has it look at the user\'s films, and it must not go into a message.'
     + ' If no `mcp__autolecture__*` tool appears in your tool list, AutoLecture is not connected yet; ask the user to connect it on the AutoLecture plugin page in Plugins.',
   local: `${NAMING} AutoLecture runs on this computer here: its tools read and write files on this computer, so give them absolute paths`
     + ' (or paths that start with ~), and read a picture a tool made from the path it names.'
@@ -79,11 +82,20 @@ function* cloud(ctx: Context, config: Config): Generator<() => unknown, void, vo
     scope.effect(() => scope.mcpAccounts.register({ server: SERVER_NAME, packageName: PACKAGE_NAME, copy: COPY }), 'autolecture: Plugins page account')
   })
   yield () => account.dispose()
+  const ask = (scope: Context): AskWorkPage => (film, signal) => askCloudWorkPage(scope, config.url, film, signal)
+  const command = ctx.inject(['commands', 'tools'], (scope) => {
+    scope.effect(() => scope.commands.register(cloudWorkPageCommand(ask(scope))), 'autolecture: /workpage')
+  })
+  yield () => command.dispose()
+  const route = ctx.inject(['connection', 'tools'], (scope) => {
+    scope.effect(() => serveCloudWorkPage(scope, ask(scope)), 'autolecture: work page address')
+  })
+  yield () => route.dispose()
 }
 
 function* local(ctx: Context, config: Config): Generator<() => unknown, void, void> {
   const shown = config.command.get().trim()
-  const server: LocalServer = { shown, command: expandHomePath(shown), args: config.args, env: config.env }
+  const server: LocalServer = { shown, command: fromHome(shown), args: config.args, env: config.env }
   // A blank command registers no server; the Plugins page says what to set.
   if (server.command !== '') {
     yield ctx.mcpManager.register(SERVER_NAME, {
@@ -98,8 +110,10 @@ function* local(ctx: Context, config: Config): Generator<() => unknown, void, vo
     scope.effect(() => scope.connectorAccounts.register(localAccount(scope, server)), 'autolecture: Plugins page status')
   })
   yield () => account.dispose()
-  const command = ctx.inject(['commands'], (scope) => {
-    scope.effect(() => scope.commands.register(workPageCommand(server)), 'autolecture: /workpage')
+  const command = ctx.inject(['commands', 'tools'], (scope) => {
+    scope.effect(() => scope.commands.register(
+      workPageCommand((folder, signal) => askOpenCanvas(scope, { folder }, signal)),
+    ), 'autolecture: /workpage')
   })
   yield () => command.dispose()
 }
