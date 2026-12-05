@@ -1,6 +1,14 @@
-# DeepSeek Harness
+# AutoLecture Harness（基于 DeepSeek Harness 构建）
 
 [English](README.md) | 中文
+
+> 这是 [scao7/autolecture-harness](https://github.com/scao7/autolecture-harness)，[deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) 的一个 fork。它基于 DeepSeek Harness 构建，不是 DeepSeek 的官方产品。上游代码仍遵循其 [MIT 许可证](LICENSE)，Copyright (c) 2026 DeepSeek。“DeepSeek Harness”是 DeepSeek 的商标（[品牌指南](BRAND_GUIDELINES.zh.md)）。
+>
+> 这个分支上 AutoLecture 的改动：Web UI 里的 AutoLecture 图标和名称（`packages/client/ui-brand-autolecture`，替换 `ui-brand-official`）、AutoLecture 的图标与标题，以及 AutoLecture 连接器（`packages/connector/autolecture`）；连接器注册托管的 MCP 服务器 `https://mcp.autolecture.ai/mcp`（Streamable HTTP + OAuth），默认开启，在「插件」页面连接账号。下面是上游的 README。
+
+---
+
+# DeepSeek Harness
 
 DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
 

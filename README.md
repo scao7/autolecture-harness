@@ -1,5 +1,7 @@
 # AutoLecture Harness (built on DeepSeek Harness)
 
+English | [中文](README.zh.md)
+
 > This is [scao7/autolecture-harness](https://github.com/scao7/autolecture-harness), a fork of [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness). It is built on DeepSeek Harness and is not an official DeepSeek product. Upstream code stays under its [MIT license](LICENSE), Copyright (c) 2026 DeepSeek. "DeepSeek Harness" is a trademark of DeepSeek ([brand guidelines](BRAND_GUIDELINES.md)).
 >
 > AutoLecture changes on this branch: the AutoLecture mark and name in the Web UI (`packages/client/ui-brand-autolecture`, replacing `ui-brand-official`), AutoLecture icons and title, and the AutoLecture connector (`packages/connector/autolecture`), which registers the hosted MCP server `https://mcp.autolecture.ai/mcp` (Streamable HTTP + OAuth) and is on by default; connect the account on the Plugins page. The upstream README follows.
@@ -7,8 +9,6 @@
 ---
 
 # DeepSeek Harness
-
-English | [中文](README.zh.md)
 
 DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
 

@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-brand-autolecture/README.md
+/:
+  en: 78706258bd436969
+  zh: 5dab70fa8c261805
+/autolecture-dsh-client-ui-brand:
+  en: 4aef87b84154bd8d
+  zh: 1cd41eea07e1d814
+/autolecture-dsh-client-ui-brand/summary:
+  en: 0debc8e791f23cf3
+  zh: 86434ca8eda8e3e2
+/autolecture-dsh-client-ui-brand/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/autolecture-dsh-client-ui-brand/use-this-package:
+  en: 73d82ae672118b95
+  zh: cfc41df762e569c2
+/autolecture-dsh-client-ui-brand/use-this-package/the-name:
+  en: c56aeefed6bb7f02
+  zh: f24e34958b97dc6a
+/autolecture-dsh-client-ui-brand/use-this-package/replacing-the-brand:
+  en: fc5ec6c5af980eb6
+  zh: 7873e889119bb468
+/autolecture-dsh-client-ui-brand/understand-the-implementation:
+  en: 85f6ee3aa1444ab5
+  zh: bc693aaca56a2cb5
+/autolecture-dsh-client-ui-brand/further-exploration:
+  en: dcc82c8b1a12510e
+  zh: a6722604da9d28fd
+/autolecture-dsh-client-ui-brand/model-experience:
+  en: 618008c7641070e7
+  zh: 5f889b1bf7fd6f7f
+/autolecture-dsh-client-ui-brand/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: 5b78ccad83659e9f
+/autolecture-dsh-client-ui-brand/known-limitations-and-deferred-work:
+  en: 20f594c02a950489
+  zh: 93a82098f4bbaec3
+/autolecture-dsh-client-ui-brand/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea
