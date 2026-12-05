@@ -109,7 +109,7 @@ function toRecord(credential: Credential): CredentialRecord {
  * @returns the live service.
  * @throws {LlmError} code `NO_CREDENTIAL_STORE` when none is mounted.
  */
-function writableStore(ctx: Context): CredentialProvider {
+export function writableStore(ctx: Context): CredentialProvider {
   const credentials = ctx.get('credentials')
   if (credentials === undefined) {
     throw new LlmError(

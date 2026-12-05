@@ -7,30 +7,76 @@
  * @module dsh-llm-pi-ai/login
  */
 
-import type { AuthEvent, AuthPrompt, AuthType, Provider } from '@earendil-works/pi-ai'
+import { randomUUID } from 'node:crypto'
+import type { AuthEvent, AuthPrompt, AuthType, LoginOptions, Provider } from '@earendil-works/pi-ai'
 import type { Context } from '@deepseek-ai/cordis'
 import type { AuthorizationMethod, AuthorizationPrompt, AuthorizationSession } from '@deepseek-ai/dsh-authorization'
-import { isCredentialKeySegment } from '@deepseek-ai/dsh-credentials'
+import { credentialKey, isCredentialKeySegment } from '@deepseek-ai/dsh-credentials'
+import type { CredentialRecord } from '@deepseek-ai/dsh-credentials'
 import { catalogProvider, catalogProviderIds } from './catalog.ts'
-import { recordKeyFor } from './auth.ts'
+import { recordKeyFor, writableStore } from './auth.ts'
 import type { PiAiAuthInjection } from './adapter.ts'
 import { createModels } from './models.ts'
 
 /**
- * Catalog providers whose OAuth login this adapter does not offer. pi-ai's Sign
- * in with ChatGPT (`openai`) identifies the installation to OpenAI with a
+ * The catalog provider whose OAuth login needs something from the app. pi-ai's
+ * Sign in with ChatGPT (`openai`) identifies the installation to OpenAI with a
  * stable UUID that the app supplies through `LoginOptions.getDeviceId`, and it
- * refuses to start without one. The harness keeps no installation ID meant for
- * a third-party account sign-in, so the route signs in with an API key.
+ * refuses to start without one.
  */
-const UNSERVED_OAUTH: ReadonlySet<string> = new Set(['openai'])
+const CHATGPT = 'openai'
+
+/** The name OpenAI shows the person when this build asks to sign in. */
+const AGENT_NAME = 'AutoLecture Harness'
+
+/**
+ * Where the installation ID for Sign in with ChatGPT is kept. It is an ID of
+ * its own, never the DeepSeek account's device ID, and it sits outside the
+ * scope the pi-ai store reports, so it is not listed as a provider credential
+ * and signing out leaves it in place.
+ */
+const INSTALLATION = credentialKey('llm-pi-ai-installation', CHATGPT)
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Read the installation ID out of its record.
+ * @param record - what the store holds under {@link INSTALLATION}.
+ * @returns the ID, or `undefined` when the record is absent or holds something else.
+ */
+function installationIdOf(record: CredentialRecord | undefined): string | undefined {
+  const payload: unknown = record?.kind === 'grant' ? record.payload : undefined
+  if (typeof payload !== 'object' || payload === null || !('id' in payload)) return undefined
+  return typeof payload.id === 'string' && UUID.test(payload.id) ? payload.id : undefined
+}
+
+/**
+ * What a login needs from the app beyond the conversation with the human.
+ *
+ * Only Sign in with ChatGPT needs anything: the UUID naming this installation,
+ * created on first use and the same on every later one, and the name to show.
+ * @param ctx - the plugin context carrying `ctx.credentials`.
+ * @param providerId - the provider being signed into.
+ * @param type - the pi-ai auth type the chosen method names.
+ * @returns the options for that login, and `undefined` for every other.
+ * @throws {LlmError} code `NO_CREDENTIAL_STORE` when no credentials service is mounted.
+ */
+async function loginOptions(ctx: Context, providerId: string, type: AuthType): Promise<LoginOptions | undefined> {
+  if (providerId !== CHATGPT || type !== 'oauth') return undefined
+  const record = await writableStore(ctx).modifyRecord(INSTALLATION, current => Promise.resolve(
+    installationIdOf(current) === undefined ? { kind: 'grant', payload: { id: randomUUID() } } : undefined))
+  // Unreadable only if the store answers with something other than what it
+  // was just handed; pi-ai then refuses the login with its own message.
+  const id = installationIdOf(record) ?? ''
+  return { getDeviceId: () => id, agentName: AGENT_NAME }
+}
 
 /**
  * The login methods one catalog provider offers.
  *
  * A method appears only when pi-ai can actually run it: `oauth` carries a
- * `login` that runs without app-supplied login options except for the
- * providers in {@link UNSERVED_OAUTH}, while an api-key method has one only
+ * `login`, and the one that needs app-supplied login options is given them by
+ * {@link loginOptions}, while an api-key method has one only
  * when the provider collects its key interactively — which every installed one
  * currently does, so a key is typed into pi-ai's own prompt rather than into
  * the settings form.
@@ -39,7 +85,7 @@ const UNSERVED_OAUTH: ReadonlySet<string> = new Set(['openai'])
  */
 function loginMethods(provider: Provider | undefined): AuthorizationMethod[] {
   const methods: AuthorizationMethod[] = []
-  const oauth = provider === undefined || UNSERVED_OAUTH.has(provider.id) ? undefined : provider.auth.oauth
+  const oauth = provider?.auth.oauth
   if (oauth !== undefined) methods.push({ id: 'oauth', label: oauth.loginLabel ?? oauth.name })
   const apiKey = provider?.auth.apiKey
   if (apiKey?.login !== undefined) methods.push({ id: 'api-key', label: apiKey.name })
@@ -165,7 +211,7 @@ export function registerPiAiFlows(ctx: Context, auth: PiAiAuthInjection): void {
           signal: session.signal,
           notify: (event) => { relay(event, session) },
           prompt: prompt => session.prompt(restate(prompt)),
-        })
+        }, await loginOptions(ctx, providerId, type))
       },
     })
   }

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "ChatGPT",
+    "description": "Use os modelos da OpenAI nas conversas com o seu plano do ChatGPT: faça login na página deste plugin e depois selecione um modelo da OpenAI. O uso é descontado desse plano, e o login envia à OpenAI um ID desta instalação.",
+    "detail": "docs/DETAIL.md"
+  }
+}
