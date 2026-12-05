@@ -4,7 +4,37 @@ English | [中文](README.zh.md)
 
 > This is [scao7/autolecture-harness](https://github.com/scao7/autolecture-harness), a fork of [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness). It is built on DeepSeek Harness and is not an official DeepSeek product. Upstream code stays under its [MIT license](LICENSE), Copyright (c) 2026 DeepSeek. "DeepSeek Harness" is a trademark of DeepSeek ([brand guidelines](BRAND_GUIDELINES.md)).
 >
-> AutoLecture changes on this branch: the AutoLecture mark and name in the Web UI (`packages/client/ui-brand-autolecture`, replacing `ui-brand-official`), AutoLecture icons and title, and the AutoLecture connector (`packages/connector/autolecture`), which registers the hosted MCP server `https://mcp.autolecture.ai/mcp` (Streamable HTTP + OAuth) and is on by default; connect the account on the Plugins page. The upstream README follows.
+> AutoLecture changes on this branch: the AutoLecture mark and name in the Web UI (`packages/client/ui-brand-autolecture`, replacing `ui-brand-official`), AutoLecture icons and title, and the AutoLecture connector (`packages/connector/autolecture`), which registers the hosted MCP server `https://mcp.autolecture.ai/mcp` (Streamable HTTP + OAuth) and is on by default; `/workpage` opens a film's work page beside the conversation; the ChatGPT plugin (`packages/connector/chatgpt`, off by default), which signs in with ChatGPT for OpenAI models; and a dark palette by default. The upstream README follows the next section.
+
+## Use AutoLecture Harness
+
+AutoLecture Harness is a Web UI where you talk to an agent that makes videos with AutoLecture's tools. It takes a finished video apart shot by shot, makes pictures, clips and voice, edits them together and checks the result.
+
+### Run it
+
+There is no installer yet, so run it from this repository. You need Git and Node.js (`^24.22.3` or `>=26.13.1`). `corepack` comes with Node.js and runs the pnpm version this repository pins.
+
+```sh
+git clone https://github.com/scao7/autolecture-harness.git
+cd autolecture-harness
+corepack pnpm install
+corepack pnpm run build
+corepack pnpm dsh web
+```
+
+The last command serves the Web UI at `http://127.0.0.1:3080` and opens it in your browser; next time, run only that one. `npx @deepseek-ai/dsh web`, in the upstream README below, starts DeepSeek's own build, which has none of the AutoLecture parts.
+
+### Make a video
+
+1. **Give the agent a model.** On the first start, choose **Sign in** to use your DeepSeek account, or **Add API Key** to use a key of DeepSeek or of another provider. What the model costs is charged by that provider to your own account.
+2. **Connect AutoLecture.** Open **Plugins**, then **AutoLecture**, and connect your AutoLecture account; the sign-in opens in your browser. AutoLecture's tools then run on its server, and your films are kept in your folder there.
+3. **Ask in a conversation**, for example "Make a 30-second explainer about how tides work." A tool that costs money first shows what it will send and the price, and runs only after you say yes.
+4. **Look at the film.** Type `/workpage` and the film's folder name to open its work page beside the conversation, or `/workpage` alone for the list of your films.
+
+### Options
+
+- **AutoLecture on this computer.** The AutoLecture plugin page can run the tools from `al-mcp` on this computer instead of the server; files then stay on this computer and no AutoLecture account is needed. `al-mcp` is not published yet.
+- **OpenAI models through a ChatGPT plan.** Turn on **ChatGPT** on the Plugins page and sign in with ChatGPT there. The model list then offers the models OpenAI lists for your account, and usage counts against that plan.
 
 ---
 

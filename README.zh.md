@@ -4,7 +4,45 @@
 
 > 这是 [scao7/autolecture-harness](https://github.com/scao7/autolecture-harness)，[deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) 的一个 fork。它基于 DeepSeek Harness 构建，不是 DeepSeek 的官方产品。上游代码仍遵循其 [MIT 许可证](LICENSE)，Copyright (c) 2026 DeepSeek。“DeepSeek Harness”是 DeepSeek 的商标（[品牌指南](BRAND_GUIDELINES.zh.md)）。
 >
-> 这个分支上 AutoLecture 的改动：Web UI 里的 AutoLecture 图标和名称（`packages/client/ui-brand-autolecture`，替换 `ui-brand-official`）、AutoLecture 的图标与标题，以及 AutoLecture 连接器（`packages/connector/autolecture`）；连接器注册托管的 MCP 服务器 `https://mcp.autolecture.ai/mcp`（Streamable HTTP + OAuth），默认开启，在「插件」页面连接账号。下面是上游的 README。
+> 这个分支上 AutoLecture 的改动：Web UI 里的 AutoLecture 图标和名称（`packages/client/ui-brand-autolecture`，替换 `ui-brand-official`）、AutoLecture 的图标与标题，以及 AutoLecture 连接器（`packages/connector/autolecture`）；连接器注册托管的 MCP 服务器 `https://mcp.autolecture.ai/mcp`（Streamable HTTP + OAuth），默认开启；`/workpage` 在对话旁边打开片子的作品页；ChatGPT 插件（`packages/connector/chatgpt`，默认关闭），用 ChatGPT 登录来使用 OpenAI 模型；以及默认使用深色配色。下一节之后是上游的 README。
+
+<a id="use-autolecture-harness"></a>
+
+## 使用 AutoLecture Harness
+
+AutoLecture Harness 是一个 Web 界面：你和 agent 对话，它用 AutoLecture 的工具做视频。它能把一条成片逐镜头拆开，生成图片、片段和配音，把它们剪到一起，再检查结果。
+
+<a id="run-it"></a>
+
+### 运行
+
+现在还没有安装包，所以从这个仓库运行。需要 Git 和 Node.js（`^24.22.3` 或 `>=26.13.1`）。`corepack` 随 Node.js 一起安装，会用这个仓库指定的 pnpm 版本。
+
+```sh
+git clone https://github.com/scao7/autolecture-harness.git
+cd autolecture-harness
+corepack pnpm install
+corepack pnpm run build
+corepack pnpm dsh web
+```
+
+最后一条命令在 `http://127.0.0.1:3080` 启动 Web 界面，并在浏览器里打开；以后只需要运行这一条。下面上游 README 里的 `npx @deepseek-ai/dsh web` 启动的是 DeepSeek 自己的版本，里面没有 AutoLecture 的部分。
+
+<a id="make-a-video"></a>
+
+### 做一条视频
+
+1. **给 agent 一个模型。** 第一次启动时，选**登录**用你的 DeepSeek 账号，或选**添加 API Key**用 DeepSeek 或其他提供商的 key。模型的费用由该提供商记在你自己的账号上。
+2. **连接 AutoLecture。** 打开**插件**，进入 **AutoLecture**，连接你的 AutoLecture 账号；登录页面会在浏览器里打开。之后 AutoLecture 的工具在它的服务器上运行，你的片子保存在你在服务器上的文件夹里。
+3. **在对话里提要求**，例如「做一条 30 秒的科普短片，讲潮汐是怎么形成的。」要花钱的工具会先给出它要发送的内容和价格，你同意之后才运行。
+4. **看片子。** 输入 `/workpage` 加片子的文件夹名，在对话旁边打开它的作品页；只输入 `/workpage` 则列出你的片子。
+
+<a id="options"></a>
+
+### 可选
+
+- **在这台电脑上运行 AutoLecture。** AutoLecture 插件页可以改用这台电脑上的 `al-mcp` 运行工具，不经过服务器；这时文件留在这台电脑上，也不需要 AutoLecture 账号。`al-mcp` 还没有公开发布。
+- **用 ChatGPT 套餐使用 OpenAI 模型。** 在「插件」页打开 **ChatGPT**，并在那里用 ChatGPT 登录。之后模型列表里会出现 OpenAI 为你的账号列出的模型，用量计入该套餐。
 
 ---
 
