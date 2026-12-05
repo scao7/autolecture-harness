@@ -1,0 +1,79 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/connector/autolecture/README.md
+/:
+  en: 2781751c53d9eddb
+  zh: 0d9bb195391e1451
+/autolecture-dsh-autolecture:
+  en: 10e51c2642ee84e0
+  zh: 22be0008979dbd34
+/autolecture-dsh-autolecture/summary:
+  en: 8f88c218d7fdef78
+  zh: 69d6de58c1ff723d
+/autolecture-dsh-autolecture/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/autolecture-dsh-autolecture/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/autolecture-dsh-autolecture/use-this-package/install-into-a-profile:
+  en: e55c2a099ac7af0e
+  zh: d685ae9c1fde8403
+/autolecture-dsh-autolecture/use-this-package/choose-where-autolecture-runs:
+  en: 5b3d59f0c99cf111
+  zh: eca624c3b0cc0bd2
+/autolecture-dsh-autolecture/use-this-package/run-on-this-computer:
+  en: 31e58e753b990410
+  zh: 3789b128af1368b5
+/autolecture-dsh-autolecture/use-this-package/open-a-film-s-work-page:
+  en: 75aaebbc96c91726
+  zh: 15db377884fe620d
+/autolecture-dsh-autolecture/use-this-package/configure:
+  en: 96a3e2f105fd8df6
+  zh: bec9543c525173c8
+/autolecture-dsh-autolecture/understand-the-implementation:
+  en: 51939221d1979b65
+  zh: ff1dd38ab55bf6db
+/autolecture-dsh-autolecture/further-exploration:
+  en: 96e31762717a9da3
+  zh: 4a34ac9d3881ed7c
+/autolecture-dsh-autolecture/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/autolecture-dsh-autolecture/model-experience/naming-and-place-guidance:
+  en: 241a8cc11b04bd98
+  zh: 30672c5403bcbf4c
+/autolecture-dsh-autolecture/model-experience/naming-and-place-guidance/what-the-model-sees:
+  en: 41acc8cccc5f88cc
+  zh: 30515a5a2d00021e
+/autolecture-dsh-autolecture/model-experience/naming-and-place-guidance/what-the-model-sees/guidance-text-in-cloud-mode:
+  en: c575f8fda243b606
+  zh: cf47c20d6140f400
+/autolecture-dsh-autolecture/model-experience/naming-and-place-guidance/what-the-model-sees/guidance-text-in-local-mode:
+  en: 265a3efe0f4b29e9
+  zh: 2b6bdbf0d86014fa
+/autolecture-dsh-autolecture/model-experience/naming-and-place-guidance/token-effect:
+  en: c44587a6392bb8b8
+  zh: 0ccb60104108fbbf
+/autolecture-dsh-autolecture/model-experience/naming-and-place-guidance/kv-cache-effect:
+  en: 90d2b8f73f1d179f
+  zh: 212d5ea8ca5c0c09
+/autolecture-dsh-autolecture/model-experience/autolecture-server-tools-and-instructions:
+  en: b6487e93df4a6792
+  zh: b21202ff60c68026
+/autolecture-dsh-autolecture/model-experience/autolecture-server-tools-and-instructions/what-the-model-sees:
+  en: 49b34cefbb25618a
+  zh: d020cc7f1bf95685
+/autolecture-dsh-autolecture/model-experience/autolecture-server-tools-and-instructions/token-effect:
+  en: 5237229246c5fbb9
+  zh: 96ac89b1e9837035
+/autolecture-dsh-autolecture/model-experience/autolecture-server-tools-and-instructions/kv-cache-effect:
+  en: fdbab544bf824906
+  zh: 5f049c89b96cecef
+/autolecture-dsh-autolecture/known-limitations-and-deferred-work:
+  en: 3127b97915680092
+  zh: 120d9be586e49927
+/autolecture-dsh-autolecture/known-limitations-and-deferred-work/dev-note:
+  en: 1863056f84e98a77
+  zh: 452c0d31901ea93e
