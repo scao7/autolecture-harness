@@ -1,6 +1,6 @@
 /**
- * The Plugins page section while AutoLecture runs on this computer: whether al-mcp started, how many tools it gives,
- * and, when it did not start, a sentence that says what to change.
+ * The Plugins page section of AutoLecture on this computer: whether al-mcp started, how many tools it gives, and, when
+ * it did not start, a sentence that says what to change.
  */
 import { randomUUID } from 'node:crypto'
 import type { Context } from '@deepseek-ai/cordis'
@@ -74,7 +74,9 @@ class LocalStatus implements ConnectorAccountSource<LocalView> {
 }
 
 function fill(text: ShippedText, values: Readonly<Record<string, string>>): ShippedText {
-  const put = (line: string): string => line.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole)
+  // A function, so that `$` in a command is written as it is.
+  const put = (line: string): string =>
+    Object.entries(values).reduce((filled, [key, value]) => filled.replaceAll(`{${key}}`, () => value), line)
   return { zh: put(text.zh), en: put(text.en) }
 }
 
@@ -153,7 +155,7 @@ export function present(state: LocalServerState, server: LocalServer): Connector
  */
 export function localAccount(ctx: Context, server: LocalServer): ConnectorAccountRegistration<LocalView> {
   return {
-    key: `${PACKAGE_NAME}:local`,
+    key: PACKAGE_NAME,
     packageName: PACKAGE_NAME,
     source: new LocalStatus(ctx),
     // No success notice: a restart that ends in a failure still finishes, and the status line says which.

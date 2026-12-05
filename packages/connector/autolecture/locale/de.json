@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "AutoLecture",
-    "description": "Erstellen Sie in Unterhaltungen Videos mit AutoLecture: Bilder, Clips, Sprecherstimme und Schnitt.",
+    "description": "Erstellen Sie Videos mit Ihrem AutoLecture-Konto: Bilder, Clips, Sprecherstimme und Schnitt. Die Filme liegen auf dem AutoLecture-Server.",
     "detail": "docs/DETAIL.md"
   }
 }

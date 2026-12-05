@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "AutoLecture",
-    "description": "Crie vídeos com o AutoLecture nas conversas: imagens, clipes, voz e edição.",
+    "description": "Crie vídeos com a sua conta AutoLecture: imagens, clipes, voz e edição. Os filmes ficam guardados no servidor do AutoLecture.",
     "detail": "docs/DETAIL.md"
   }
 }

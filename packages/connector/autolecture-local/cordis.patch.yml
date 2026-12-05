@@ -1,0 +1,7 @@
+- insert:
+    - id: autolecture-local
+      name: '@autolecture/dsh-autolecture-local'
+
+# The film's work page opens in the right Sidebar's Browser, which Web profiles leave off until a patch turns it on.
+- id: ui-sidebar-browser
+  disabled: false

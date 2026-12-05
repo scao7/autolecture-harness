@@ -13,9 +13,6 @@
       "path": "../../../vendor/cordis"
     },
     {
-      "path": "../../../vendor/loader"
-    },
-    {
       "path": "../../../vendor/schemastery"
     },
     {
@@ -28,16 +25,10 @@
       "path": "../../mcp/mcp-account"
     },
     {
-      "path": "../../client/ui-connector-account/tsconfig.host.json"
-    },
-    {
       "path": "../../interaction/commands"
     },
     {
       "path": "../../util/brand"
-    },
-    {
-      "path": "../../util/values"
     },
     {
       "path": "../../client/connection/tsconfig.host.json"

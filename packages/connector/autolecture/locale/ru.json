@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "AutoLecture",
-    "description": "Создавайте видео с AutoLecture в беседах: изображения, клипы, озвучка и монтаж.",
+    "description": "Создавайте видео с вашей учётной записью AutoLecture: изображения, клипы, озвучка и монтаж. Фильмы хранятся на сервере AutoLecture.",
     "detail": "docs/DETAIL.md"
   }
 }

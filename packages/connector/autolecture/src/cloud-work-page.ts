@@ -60,7 +60,7 @@ export async function askCloudWorkPage(ctx: Context, serverUrl: string, film: st
 export function cloudWorkPageCommand(ask: AskWorkPage): CommandDefinition {
   return {
     name: WORK_PAGE_COMMAND,
-    description: 'Open the work page of the film you name, or the list of your films',
+    description: 'Open the work page of the film you name on the AutoLecture server, or the list of your films there',
     input: { hint: '[film]' },
     handler: async ({ rawInput, signal }) => {
       const film = rawInput.trim()

@@ -59,6 +59,8 @@ export const DEFAULT_PROFILE_BUNDLES: readonly string[] = ['@deepseek-ai/dsh-bas
 export const OPTIONAL_BUNDLES: readonly string[] = [
   // AutoLecture product branch: listed so the Plugins page shows its page and account; the `web` template turns it on.
   '@autolecture/dsh-autolecture',
+  // AutoLecture product branch: AutoLecture from al-mcp on this computer, offered switched off like every other optional bundle.
+  '@autolecture/dsh-autolecture-local',
   // AutoLecture product branch: Sign in with ChatGPT, offered switched off like every other optional bundle.
   '@autolecture/dsh-chatgpt',
   '@deepseek-ai/dsh-cua-bundle',

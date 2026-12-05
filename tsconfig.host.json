@@ -686,6 +686,7 @@
     { "path": "./packages/mcp/mcp-resources" },
     { "path": "./packages/connector/linear" },
     { "path": "./packages/connector/autolecture/tsconfig.host.json" },
+    { "path": "./packages/connector/autolecture-local/tsconfig.host.json" },
     { "path": "./packages/connector/chatgpt" },
     { "path": "./packages/connector/notion" },
     { "path": "./packages/connector/tencent-docs" },

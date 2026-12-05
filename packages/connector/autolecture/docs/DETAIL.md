@@ -1,3 +1,5 @@
-AutoLecture runs in one of two places. **Cloud** uses your AutoLecture account and keeps your films on the AutoLecture server. **This computer** runs al-mcp here with no sign-in, and a film is a folder on this computer. To choose, open **AutoLecture** under **Components** below.
+Connect your AutoLecture account to make videos in conversations: pictures, clips, voice, and the edit. The tools run on the AutoLecture server, and your films are kept in your folder there.
 
-Type `/workpage` in a conversation to open the work page beside it: your films in the cloud, or the conversation's folder on this computer.
+Type `/workpage` in a conversation to look at your films beside it, or `/workpage` and a film's folder name to open that film.
+
+To make films on this computer instead, with no account, turn on **AutoLecture (this computer)** in Plugins. Both can be on at once, and each keeps its own films.

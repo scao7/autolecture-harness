@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "AutoLecture",
-    "description": "Make videos with AutoLecture in conversations: pictures, clips, voice, and the edit.",
+    "description": "Make videos with your AutoLecture account: pictures, clips, voice, and the edit. Films are kept on the AutoLecture server.",
     "detail": "docs/DETAIL.md"
   }
 }

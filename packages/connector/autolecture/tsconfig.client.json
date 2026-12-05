@@ -17,25 +17,13 @@
       "path": "../../client/locale/tsconfig.client.json"
     },
     {
-      "path": "../../client/store"
-    },
-    {
       "path": "../../client/ui-commands"
-    },
-    {
-      "path": "../../client/ui-plugin-manager/tsconfig.client.json"
     },
     {
       "path": "../../client/ui-primitives"
     },
     {
       "path": "../../client/ui-renderer"
-    },
-    {
-      "path": "../../client/ui-settings/tsconfig.client.json"
-    },
-    {
-      "path": "../../client/ui-sidebar-browser/tsconfig.client.json"
     },
     {
       "path": "../../client/ui-sidebar-right"
