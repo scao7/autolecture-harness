@@ -47,7 +47,8 @@ export async function requestCatalog(access: string, signal: AbortSignal): Promi
     headers: { authorization: `Bearer ${access}`, accept: 'application/json' }, redirect: 'error', signal,
   })
   if (!response.ok) throw new Error(`chatgpt: the model list request was answered with status ${String(response.status)}`)
-  return await response.json() as unknown
+  const body: unknown = await response.json()
+  return body
 }
 
 function field(row: object, name: string): unknown {
@@ -129,6 +130,9 @@ function keptList(record: CredentialRecord | undefined): AccountModel[] | undefi
 function same(left: readonly AccountModel[] | undefined, right: readonly AccountModel[]): boolean {
   return left !== undefined && JSON.stringify(left) === JSON.stringify(right)
 }
+
+/** What the account section and the route need of the list. */
+export type ModelList = Pick<AccountModels, 'list' | 'missing' | 'observe' | 'follow' | 'sync'>
 
 /** Follows the stored sign-in and keeps the list of models its account can use. */
 export class AccountModels {
