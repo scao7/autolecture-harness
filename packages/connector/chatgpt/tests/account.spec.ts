@@ -7,7 +7,7 @@ import type { CredentialRecordInfo } from '@deepseek-ai/dsh-credentials'
 import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { ChatGptAccount, COPY, present, type ChatGptAccountView } from '../src/account.ts'
-import type { AccountModels } from '../src/models.ts'
+import type { ModelList } from '../src/models.ts'
 import { browserFlow, catalog, flow, GRANT, host, INSTALLATION, LISTED, MODELS, RECORD, SIGN_IN_PAGE } from './fixture.ts'
 
 const OPERATION = 'operation-1' as ConnectorOperationId
@@ -288,10 +288,10 @@ function store() {
     },
   })
   // The account's models are known throughout, so each case sees the sign-in alone.
-  const known = {
+  const known: ModelList = {
     list: () => LISTED, missing: () => false, observe: () => () => undefined, follow: () => () => undefined, sync: () => Promise.resolve(),
   }
-  const account = new ChatGptAccount(ctx, 0, known as unknown as AccountModels)
+  const account = new ChatGptAccount(ctx, 0, known)
   const changes = vi.fn()
   account.observe(changes)
   return { ctx, account, changes, reads }

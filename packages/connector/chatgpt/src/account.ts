@@ -15,7 +15,7 @@ import type {
 } from '@deepseek-ai/dsh-client-ui-connector-account/types'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { SIGN_IN, text, type ChatGptKey } from './locales.ts'
-import { AccountModels, SIGN_IN_RECORD as RECORD, type AccountModel } from './models.ts'
+import { AccountModels, SIGN_IN_RECORD as RECORD, type AccountModel, type ModelList } from './models.ts'
 
 /** The method of that flow that signs in with ChatGPT. */
 const METHOD = 'oauth'
@@ -124,7 +124,7 @@ export class ChatGptAccount implements ConnectorAccountSource<ChatGptAccountView
   constructor(
     private readonly ctx: Context,
     private readonly callbackPort: number = CALLBACK_PORT,
-    private readonly modelList: AccountModels = new AccountModels(ctx),
+    private readonly modelList: ModelList = new AccountModels(ctx),
   ) {}
 
   /** @returns the stored sign-in, with a running sign-in as the operation and the latest finished operation. */
