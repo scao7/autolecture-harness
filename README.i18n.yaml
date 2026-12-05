@@ -3,8 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /autolecture-harness-built-on-deepseek-harness:
-  en: 4391b18f00d44721
-  zh: 0a0046f65b1e24e1
+  en: 5adc4c3966c08043
+  zh: 83e46fe6bb6ac22a
+/autolecture-harness-built-on-deepseek-harness/use-autolecture-harness:
+  en: 29fa34b73a853fbf
+  zh: 5561e2dd64e4da38
+/autolecture-harness-built-on-deepseek-harness/use-autolecture-harness/run-it:
+  en: d25dfc515654d0a3
+  zh: b6935894c3ad09d6
+/autolecture-harness-built-on-deepseek-harness/use-autolecture-harness/make-a-video:
+  en: 8ac8972a5cf04b3e
+  zh: 217a66420e499073
+/autolecture-harness-built-on-deepseek-harness/use-autolecture-harness/options:
+  en: 645a987973e4f3d3
+  zh: 20c2f007b7fa26ed
 /deepseek-harness:
   en: dec7acf71149d381
   zh: 13ed68011a93aeec
