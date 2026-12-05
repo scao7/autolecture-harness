@@ -1,4 +1,6 @@
 /** The AutoLecture mark (same artwork as autolecture.ai) and name, sized by the slot that hosts them. */
+import type {} from '@deepseek-ai/dsh-client-locale/client'
+import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 
 /**
  * Render the AutoLecture mark at the square size the host slot asks for.
@@ -21,9 +23,10 @@ export function AutoLectureMark({ size }: { size: number }) {
 }
 
 /**
- * Render the product name beside the sidebar mark.
- * @returns the AutoLecture name.
+ * Render the product name beside the sidebar mark, from the dictionary entry that also titles the window.
+ * @param props - the shared dictionary's translator.
+ * @returns the product name, AutoLecture Harness.
  */
-export function AutoLectureName() {
-  return <span style={{ fontSize: 17, whiteSpace: 'nowrap' }}>AutoLecture</span>
+export function AutoLectureName(props: PropsLocale<'common'>) {
+  return <span style={{ fontSize: 17, whiteSpace: 'nowrap' }}>{props.t('brand.localBuild')}</span>
 }

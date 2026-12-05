@@ -16,7 +16,7 @@ export function apply(ctx: ClientContext): void {
   ctx.slots.inject('sidebar.brand.mark', () =>
     ctx.slots.inject('sidebar.brand.name', function* () {
       yield ctx.slots.register({ name: 'sidebar.brand.mark' }, AutoLectureMark)
-      yield ctx.slots.register({ name: 'sidebar.brand.name' }, AutoLectureName)
+      yield ctx.slots.register({ name: 'sidebar.brand.name', locale: 'common' }, AutoLectureName)
     }))
   ctx.slots.inject('conversation.hero.brand.mark', () =>
     ctx.slots.register({ name: 'conversation.hero.brand.mark' }, AutoLectureMark))

@@ -1,6 +1,6 @@
 {
-  "name": "AutoLecture",
-  "short_name": "AutoLecture",
+  "name": "AutoLecture Harness",
+  "short_name": "AutoLecture Harness",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
