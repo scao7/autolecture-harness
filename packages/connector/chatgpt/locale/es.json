@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "ChatGPT",
-    "description": "Use los modelos de OpenAI en las conversaciones con su plan de ChatGPT: inicie sesión en la página de este complemento y luego seleccione un modelo de OpenAI. El uso se descuenta de ese plan, y al iniciar sesión se envía a OpenAI un identificador de esta instalación."
+    "description": "Use los modelos de OpenAI en las conversaciones con su plan de ChatGPT: inicie sesión en la página de este complemento y luego seleccione un modelo de OpenAI. El uso se descuenta de ese plan, y al iniciar sesión se envía a OpenAI un identificador de esta instalación.",
+    "detail": "docs/DETAIL.md"
   }
 }

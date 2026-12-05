@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "ChatGPT",
-    "description": "ChatGPT プランを使って、会話の中で OpenAI のモデルを使用します。このプラグインのページでサインインしてから、OpenAI のモデルを選択してください。使用量はそのプランに計上され、サインイン時にこのインストールの ID が 1 つ OpenAI に送信されます。"
+    "description": "ChatGPT プランを使って、会話の中で OpenAI のモデルを使用します。このプラグインのページでサインインしてから、OpenAI のモデルを選択してください。使用量はそのプランに計上され、サインイン時にこのインストールの ID が 1 つ OpenAI に送信されます。",
+    "detail": "docs/DETAIL.md"
   }
 }

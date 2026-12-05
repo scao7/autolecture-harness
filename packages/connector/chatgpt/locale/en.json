@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "ChatGPT",
-    "description": "Use OpenAI models in conversations with your ChatGPT plan: sign in on this plugin's page, then select an OpenAI model. Usage counts against that plan, and signing in sends one installation ID to OpenAI."
+    "description": "Use OpenAI models in conversations with your ChatGPT plan: sign in on this plugin's page, then select an OpenAI model. Usage counts against that plan, and signing in sends one installation ID to OpenAI.",
+    "detail": "docs/DETAIL.md"
   }
 }
