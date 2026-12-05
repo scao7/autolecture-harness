@@ -383,4 +383,3 @@ it('shows a sign-in without models when OpenAI does not answer, and asks again w
   // An account that lists nothing offers nothing either.
   await shows(account, { account: 'no-models' })
 })
-

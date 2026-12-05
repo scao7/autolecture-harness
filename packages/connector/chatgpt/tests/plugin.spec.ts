@@ -164,4 +164,3 @@ it('serves the models OpenAI lists for the account now, and no route for an acco
   await vi.waitFor(() => { expect(routes(ctx)).toEqual(['openai=OpenAI (ChatGPT)']) })
   expect(await page(ctx)).toMatchObject({ display: { phase: 'connected', badge: { en: 'Signed in' } } })
 })
-
