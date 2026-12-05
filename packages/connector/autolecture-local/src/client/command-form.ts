@@ -30,7 +30,7 @@ export class CommandForm {
   private readonly form: SettingsFormModel<AutoLectureLocalSettings>
   private readonly store: SnapshotStore<CommandFormState>
 
-  /** @param scope - the Host-backed configuration form of the AutoLecture (this computer) row. */
+  /** @param scope - the Host-backed configuration form of the AutoLecture Local row. */
   constructor(scope: SettingsFormScope<AutoLectureLocalSettings>) {
     this.form = new SettingsFormModel(scope, [settingsTextField('command')])
     this.store = this.form.bind(() => ({ ...this.form.shell(), command: this.form.field('command') }))

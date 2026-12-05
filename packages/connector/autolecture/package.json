@@ -1,6 +1,6 @@
 {
   "name": "@autolecture/dsh-autolecture",
-  "description": "AutoLecture plugin: AutoLecture's tools from the hosted MCP server, with the film's work page beside the conversation",
+  "description": "AutoLecture Cloud plugin: AutoLecture's tools from the hosted MCP server, with the film's work page beside the conversation",
   "version": "0.2.3-alpha.3",
   "private": true,
   "icon": "./icon.svg",

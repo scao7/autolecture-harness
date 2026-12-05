@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** AutoLecture (this computer), browser half: the row page that holds the start command, and the page a `/workpage-local` run opens. */
+/** AutoLecture Local, browser half: the row page that holds the start command, and the page a `/workpage-local` run opens. */
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'

@@ -10,13 +10,13 @@ export type ShippedText = Readonly<Record<'zh' | 'en', string>>
 export const LOCAL = {
   title: { zh: '这台电脑上的 AutoLecture', en: 'AutoLecture on this computer' },
   hint: {
-    zh: 'AutoLecture 的工具由这台电脑上的 al-mcp 提供，不用登录；片子是这台电脑上的文件夹。要改启动命令，点开下面「包含的组件」里的 AutoLecture（这台电脑）。',
-    en: 'al-mcp on this computer gives AutoLecture its tools, with no sign-in; a film is a folder on this computer. To change the command that starts it, open AutoLecture (this computer) under Components below.',
+    zh: 'AutoLecture 的工具由这台电脑上的 al-mcp 提供，不用登录；片子是这台电脑上的文件夹。要改启动命令，点开下面「包含的组件」里的 AutoLecture Local。',
+    en: 'al-mcp on this computer gives AutoLecture its tools, with no sign-in; a film is a folder on this computer. To change the command that starts it, open AutoLecture Local under Components below.',
   },
   // The page opens this prompt only for a disconnected account, which this section never reports.
   activation: {
     title: { zh: 'AutoLecture 在这台电脑上运行', en: 'AutoLecture runs on this computer' },
-    body: { zh: 'AutoLecture（这台电脑）插件已开启，工具由这台电脑上的 al-mcp 提供。', en: 'The AutoLecture (this computer) plugin is on, and al-mcp on this computer gives it its tools.' },
+    body: { zh: 'AutoLecture Local 插件已开启，工具由这台电脑上的 al-mcp 提供。', en: 'The AutoLecture Local plugin is on, and al-mcp on this computer gives it its tools.' },
     connect: { zh: '查看', en: 'Open' },
   },
   status: {
@@ -43,12 +43,12 @@ export const LOCAL = {
   },
   failure: {
     blank: {
-      zh: '还没有填启动命令。点开下面「包含的组件」里的 AutoLecture（这台电脑），填上启动 al-mcp 的程序，例如 ~/al-mcp/.venv/bin/al-mcp。',
-      en: 'No command is set. Open AutoLecture (this computer) under Components below and enter the program that starts al-mcp, for example ~/al-mcp/.venv/bin/al-mcp.',
+      zh: '还没有填启动命令。点开下面「包含的组件」里的 AutoLecture Local，填上启动 al-mcp 的程序，例如 ~/al-mcp/.venv/bin/al-mcp。',
+      en: 'No command is set. Open AutoLecture Local under Components below and enter the program that starts al-mcp, for example ~/al-mcp/.venv/bin/al-mcp.',
     },
     missing: {
-      zh: '这台电脑上找不到 {command}。先装好 al-mcp，再点开下面「包含的组件」里的 AutoLecture（这台电脑），把它的 al-mcp 程序的完整路径填进去，例如 ~/al-mcp/.venv/bin/al-mcp。',
-      en: 'This computer has no program {command}. Install al-mcp, then open AutoLecture (this computer) under Components below and enter the full path of its al-mcp program, for example ~/al-mcp/.venv/bin/al-mcp.',
+      zh: '这台电脑上找不到 {command}。先装好 al-mcp，再点开下面「包含的组件」里的 AutoLecture Local，把它的 al-mcp 程序的完整路径填进去，例如 ~/al-mcp/.venv/bin/al-mcp。',
+      en: 'This computer has no program {command}. Install al-mcp, then open AutoLecture Local under Components below and enter the full path of its al-mcp program, for example ~/al-mcp/.venv/bin/al-mcp.',
     },
     denied: {
       zh: '{command} 不允许运行。它要是 al-mcp 的可执行程序（装好后在 .venv/bin/al-mcp），不是文件夹或普通文件。',

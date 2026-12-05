@@ -45,7 +45,7 @@ it('names the film, and no address, in the command text and the tab address', ()
     expect(cloudWorkPageText(film)).not.toContain('http')
     expect(workPageResource(film)).not.toContain('http')
   }
-  // The result of the other AutoLecture plugin's `/workpage-local` is not this plugin's.
+  // The result of AutoLecture Local's `/workpage-local` is not this plugin's.
   expect(cloudWorkPageFilm('Work page of demo-film: http://127.0.0.1:52978/')).toBeUndefined()
   expect(workPageFilm('dsh-resource://file/session/s1/notes.md')).toBeUndefined()
   expect(workPageFilm('dsh-resource://autolecture-work-page/film/')).toBeUndefined()
@@ -103,7 +103,7 @@ it('gives back the server\'s own sentence when open_canvas refuses, and stops wh
 it('says where to connect, why the server refused, or which address to show', async () => {
   const offline = world('waiting-authorization')
   expect(await askCloudWorkPage(offline.ctx, SERVER, '试片', offline.signal)).toEqual({
-    refused: 'AutoLecture is not connected, so the work page did not open.\nConnect your AutoLecture account on the AutoLecture plugin page in Plugins.',
+    refused: 'AutoLecture is not connected, so the work page did not open.\nConnect your AutoLecture account on the AutoLecture Cloud plugin page in Plugins.',
   })
   const refused = world('connected', { isError: true, content: [], error: { message: 'open_canvas: no folder at 试片' } })
   expect(await askCloudWorkPage(refused.ctx, SERVER, '试片', refused.signal)).toEqual({ refused: 'The work page did not open:\nno folder at 试片' })

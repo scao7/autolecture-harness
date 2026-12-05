@@ -1,4 +1,4 @@
-/** Copy of the AutoLecture (this computer) row page on the Plugins page. */
+/** Copy of the AutoLecture Local row page on the Plugins page. */
 
 /** Locale namespace of the plugin's browser half. */
 export const NS = 'autolecture-local'

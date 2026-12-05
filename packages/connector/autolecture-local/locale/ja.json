@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "AutoLecture（このコンピューター）",
+    "title": "AutoLecture Local",
     "description": "このコンピューターで AutoLecture を使って動画を作ります。al-mcp がここで動き、サインインは不要で、作品はこのコンピューターのフォルダーです。",
     "detail": "docs/DETAIL.md"
   }

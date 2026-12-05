@@ -1,4 +1,4 @@
-/** The AutoLecture (this computer) row's page on the Plugins page: the command that starts al-mcp here. */
+/** The AutoLecture Local row's page on the Plugins page: the command that starts al-mcp here. */
 import { useId } from 'react'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { SettingsForm, SettingsValueField } from '@deepseek-ai/dsh-client-ui-primitives/client'

@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The AutoLecture (this computer) plugin starts al-mcp on the computer that runs the Host and registers it as the stdio MCP server `autolecture-local` with the Host's shared [MCP manager](../../mcp/mcp-manager/README.md). There is no sign-in: the tools appear as `mcp__autolecture-local__*`, and a film is a folder on this computer. The plugin's page on the **Plugins** page shows whether al-mcp started and how many tools it gives, and holds the command that starts it. `/workpage-local` opens the work page of a film's folder beside the conversation. The hosted AutoLecture server is a plugin of its own, [AutoLecture](../autolecture/README.md); both can be on at once.
+The AutoLecture Local plugin starts al-mcp on the computer that runs the Host and registers it as the stdio MCP server `autolecture-local` with the Host's shared [MCP manager](../../mcp/mcp-manager/README.md). There is no sign-in: the tools appear as `mcp__autolecture-local__*`, and a film is a folder on this computer. The plugin's page on the **Plugins** page shows whether al-mcp started and how many tools it gives, and holds the command that starts it. `/workpage-local` opens the work page of a film's folder beside the conversation. The hosted AutoLecture server is a plugin of its own, [AutoLecture](../autolecture/README.md); both can be on at once.
 
 ## Table of Contents
 
@@ -27,11 +27,11 @@ The AutoLecture (this computer) plugin starts al-mcp on the computer that runs t
 
 ### Turn it on
 
-The bundle is an optional one of the product: the **Plugins** page lists **AutoLecture (this computer)** switched off, and its switch turns it on. The bundle patch inserts the `autolecture-local` row and turns on the right Sidebar's [Browser](../../client/ui-sidebar-browser/README.md), which Web profiles otherwise leave off. The plugin requires the `mcpManager` and `systemPrompt` services, which the Web and Desktop compositions provide.
+The bundle is an optional one of the product: the **Plugins** page lists **AutoLecture Local** switched off, and its switch turns it on. The bundle patch inserts the `autolecture-local` row and turns on the right Sidebar's [Browser](../../client/ui-sidebar-browser/README.md), which Web profiles otherwise leave off. The plugin requires the `mcpManager` and `systemPrompt` services, which the Web and Desktop compositions provide.
 
 ### Set the command that starts al-mcp
 
-Install al-mcp where the Host runs. The default command, `al-mcp`, works when the program is on the Host's `PATH`. Otherwise open the plugin's page on the **Plugins** page, open **AutoLecture (this computer)** under **Components**, and set **Command that starts al-mcp** to the program, for example `~/al-mcp/.venv/bin/al-mcp`. **Save** withdraws the old server and starts the new command, without a Host restart.
+Install al-mcp where the Host runs. The default command, `al-mcp`, works when the program is on the Host's `PATH`. Otherwise open the plugin's page on the **Plugins** page, open **AutoLecture Local** under **Components**, and set **Command that starts al-mcp** to the program, for example `~/al-mcp/.venv/bin/al-mcp`. **Save** withdraws the old server and starts the new command, without a Host restart.
 
 The child inherits the Host's environment without names that contain `KEY`, `PASSWORD`, `SECRET`, or `TOKEN`, so al-mcp reads its own key file, or the `env` setting supplies a value. The tools al-mcp runs, such as ffmpeg, must be on the same `PATH`.
 
@@ -53,7 +53,7 @@ Type `/workpage-local` in a conversation for the conversation's folder, or `/wor
 
 [AutoLecture](../autolecture/README.md) is the plugin of the hosted server, which the user connects with an AutoLecture account. The two differ in every name the user or the model meets:
 
-| | AutoLecture (this computer) | AutoLecture |
+| | AutoLecture Local | AutoLecture Cloud |
 |---|---|---|
 | Server and tool names | `autolecture-local`, `mcp__autolecture-local__*` | `autolecture`, `mcp__autolecture__*` |
 | Command | `/workpage-local` | `/workpage` |
@@ -85,7 +85,7 @@ The Host half, [`src/index.ts`](src/index.ts), adds one system prompt section an
 
 [`src/account.ts`](src/account.ts) registers the section with the [connector account registry](../../client/ui-connector-account/README.md) under the package's name: it reads the server's status from `ctx.mcpManager.list()`, follows `mcp-manager/status`, and maps a failed start to a sentence by the error the manager reports (`ENOENT`, `EACCES`, or anything else). Its one operation, `restart`, calls `ctx.mcpManager.restart('autolecture-local')`.
 
-[`src/open-canvas.ts`](src/open-canvas.ts) asks al-mcp's `open_canvas` tool through `ctx.tools.execute()`, on the connection the MCP manager already holds. The call is standalone, with no Agent and no `log`, so it writes no Session events; the file is a deliberate twin of the one in the AutoLecture plugin, because a plugin does not import another plugin's code. [`src/work-page.ts`](src/work-page.ts) resolves the folder and answers with the address on `127.0.0.1`. al-mcp starts the canvas server detached and reuses a live one.
+[`src/open-canvas.ts`](src/open-canvas.ts) asks al-mcp's `open_canvas` tool through `ctx.tools.execute()`, on the connection the MCP manager already holds. The call is standalone, with no Agent and no `log`, so it writes no Session events; the file is a deliberate twin of the one in the AutoLecture Cloud plugin, because a plugin does not import another plugin's code. [`src/work-page.ts`](src/work-page.ts) resolves the folder and answers with the address on `127.0.0.1`. al-mcp starts the canvas server detached and reuses a live one.
 
 The browser half, [`src/client/index.ts`](src/client/index.ts), registers the row page in `plugins.row.config` under `@autolecture/dsh-autolecture-local#autolecture-local` over `ctx.configForms.get('autolecture-local')`. On `command/executed` it opens the address a successful `/workpage-local` names with `ctx.sidebarRight.openTab('browser', …)`, or in a new window without the Browser, and follows no other command.
 
@@ -115,12 +115,12 @@ The browser half, [`src/client/index.ts`](src/client/index.ts), registers the ro
 
 #### What the model sees
 
-While the plugin is loaded, the system prompt contains the text below before the MCP server sections, after the AutoLecture plugin's text when that plugin is on. Its last two sentences apply only while both plugins give tools.
+While the plugin is loaded, the system prompt contains the text below before the MCP server sections, after the AutoLecture Cloud plugin's text when that plugin is on. Its last two sentences apply only while both plugins give tools.
 
 ##### Guidance text
 
 ```markdown
-Tools named `mcp__autolecture-local__*` come from the AutoLecture (this computer) plugin, which runs al-mcp on this computer. In user-facing replies, call it AutoLecture on this computer, not MCP. These tools read and write files on this computer, so give them absolute paths (or paths that start with ~), and read a picture a tool made from the path it names. `mcp__autolecture-local__open_canvas` answers with the http://127.0.0.1 address of a film's work page; give that address to the user as a link, which opens beside the conversation. The user can also open it without you by typing /workpage-local. If no `mcp__autolecture-local__*` tool appears in your tool list, al-mcp did not start on this computer; ask the user to look at the AutoLecture (this computer) plugin page in Plugins. When `mcp__autolecture__*` tools are also in your tool list, the two keep separate files: a film lives either in a folder on this computer or in the user's folder on the AutoLecture server, and the tools of one cannot read the files of the other. Start new work on this computer unless the user asks for the cloud.
+Tools named `mcp__autolecture-local__*` come from the AutoLecture Local plugin, which runs al-mcp on this computer. In user-facing replies, call it AutoLecture on this computer, not MCP. These tools read and write files on this computer, so give them absolute paths (or paths that start with ~), and read a picture a tool made from the path it names. `mcp__autolecture-local__open_canvas` answers with the http://127.0.0.1 address of a film's work page; give that address to the user as a link, which opens beside the conversation. The user can also open it without you by typing /workpage-local. If no `mcp__autolecture-local__*` tool appears in your tool list, al-mcp did not start on this computer; ask the user to look at the AutoLecture Local plugin page in Plugins. When `mcp__autolecture__*` tools are also in your tool list, the two keep separate files: a film lives either in a folder on this computer or in the user's folder on the AutoLecture server, and the tools of one cannot read the files of the other. Start new work on this computer unless the user asks for the cloud.
 ```
 
 #### Token effect
@@ -149,7 +149,7 @@ The tools and instructions appear when al-mcp starts and disappear when it stops
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- A film made with this plugin is not visible to the AutoLecture plugin, and the other way round.
+- A film made with this plugin is not visible to the AutoLecture Cloud plugin, and the other way round.
 - Each `/workpage-local` opens another Browser tab, and the canvas shows stills, records, and links with no video or audio playback.
 - The work page is a page on `127.0.0.1` of the Host, so the browser must run on the Host machine.
 - `/workpage-local` needs `toolLoading: eager`, the default: with `on-demand` the tool it calls is not registered until an agent loads it.

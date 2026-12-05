@@ -38,7 +38,7 @@ it('names the command and what to change for each way a start fails', () => {
     const failure = startFailure(of, lastError).text
     return typeof failure === 'string' ? failure : failure.en
   }
-  expect(text(undefined, blank)).toMatch(/^No command is set\. Open AutoLecture \(this computer\) under Components below/)
+  expect(text(undefined, blank)).toMatch(/^No command is set\. Open AutoLecture Local under Components below/)
   expect(text('startup: Error: spawn x ENOENT')).toMatch(/^This computer has no program ~\/al-mcp\/\.venv\/bin\/al-mcp\. Install al-mcp/)
   expect(text('startup: Error: spawn x EACCES')).toMatch(/is not allowed to run/)
   expect(text('startup: Error: spawn x EPERM')).toMatch(/is not allowed to run/)

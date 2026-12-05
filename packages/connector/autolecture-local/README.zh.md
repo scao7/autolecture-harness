@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-AutoLecture（这台电脑）插件在运行 Host 的这台电脑上启动 al-mcp，并把它作为 stdio MCP 服务器 `autolecture-local` 注册到 Host 共用的 [MCP 管理器](../../mcp/mcp-manager/README.zh.md)。不用登录：工具以 `mcp__autolecture-local__*` 出现，片子就是这台电脑上的文件夹。插件在**插件**页面上的详情页显示 al-mcp 有没有启动、提供多少个工具，启动它的命令也在那里填。`/workpage-local` 把片子文件夹的作品页打开在对话旁边。托管的 AutoLecture 服务器是另一个插件：[AutoLecture](../autolecture/README.zh.md)；两个可以同时开。
+AutoLecture Local 插件在运行 Host 的这台电脑上启动 al-mcp，并把它作为 stdio MCP 服务器 `autolecture-local` 注册到 Host 共用的 [MCP 管理器](../../mcp/mcp-manager/README.zh.md)。不用登录：工具以 `mcp__autolecture-local__*` 出现，片子就是这台电脑上的文件夹。插件在**插件**页面上的详情页显示 al-mcp 有没有启动、提供多少个工具，启动它的命令也在那里填。`/workpage-local` 把片子文件夹的作品页打开在对话旁边。托管的 AutoLecture 服务器是另一个插件：[AutoLecture](../autolecture/README.zh.md)；两个可以同时开。
 
 ## 目录
 
@@ -27,11 +27,11 @@ AutoLecture（这台电脑）插件在运行 Host 的这台电脑上启动 al-mc
 
 ### 打开它
 
-这个 bundle 是产品的可选项：**插件**页面列有 **AutoLecture（这台电脑）**，开关是关着的，打开开关就启用。bundle patch 插入 `autolecture-local` 这一行，并开启右侧栏的[浏览器](../../client/ui-sidebar-browser/README.zh.md)，Web profile 原本不开它。插件需要 `mcpManager` 和 `systemPrompt` 两个服务，Web 与 Desktop 组合都提供。
+这个 bundle 是产品的可选项：**插件**页面列有 **AutoLecture Local**，开关是关着的，打开开关就启用。bundle patch 插入 `autolecture-local` 这一行，并开启右侧栏的[浏览器](../../client/ui-sidebar-browser/README.zh.md)，Web profile 原本不开它。插件需要 `mcpManager` 和 `systemPrompt` 两个服务，Web 与 Desktop 组合都提供。
 
 ### 填启动 al-mcp 的命令
 
-在 Host 所在的机器上装好 al-mcp。程序在 Host 的 `PATH` 里时，默认命令 `al-mcp` 就能用。否则在**插件**页面打开插件的详情页，点开**包含的组件**里的 **AutoLecture（这台电脑）**，把**启动 al-mcp 的命令**设为它的程序，例如 `~/al-mcp/.venv/bin/al-mcp`。点**保存**后，插件撤下旧的服务器，用新命令启动，不用重启 Host。
+在 Host 所在的机器上装好 al-mcp。程序在 Host 的 `PATH` 里时，默认命令 `al-mcp` 就能用。否则在**插件**页面打开插件的详情页，点开**包含的组件**里的 **AutoLecture Local**，把**启动 al-mcp 的命令**设为它的程序，例如 `~/al-mcp/.venv/bin/al-mcp`。点**保存**后，插件撤下旧的服务器，用新命令启动，不用重启 Host。
 
 子进程继承 Host 的环境变量，但名字里带 `KEY`、`PASSWORD`、`SECRET` 或 `TOKEN` 的不会传下去，所以 al-mcp 读它自己的密钥文件，或者由 `env` 设置提供。al-mcp 要调用的工具（如 ffmpeg）也必须在同一个 `PATH` 里。
 
@@ -53,7 +53,7 @@ AutoLecture（这台电脑）插件在运行 Host 的这台电脑上启动 al-mc
 
 [AutoLecture](../autolecture/README.zh.md) 是托管服务器的插件，用户用 AutoLecture 账号连接。用户和模型会碰到的每个名字，两者都不一样：
 
-| | AutoLecture（这台电脑） | AutoLecture |
+| | AutoLecture Local | AutoLecture Cloud |
 |---|---|---|
 | 服务器名和工具名 | `autolecture-local`，`mcp__autolecture-local__*` | `autolecture`，`mcp__autolecture__*` |
 | 命令 | `/workpage-local` | `/workpage` |
@@ -85,7 +85,7 @@ Host 侧的 [`src/index.ts`](src/index.ts) 加上系统提示词里的一节，�
 
 [`src/account.ts`](src/account.ts) 用包名作 key 向[连接器账号注册表](../../client/ui-connector-account/README.zh.md)注册这个区块：它从 `ctx.mcpManager.list()` 读服务器状态，跟随 `mcp-manager/status`，并按管理器报告的错误（`ENOENT`、`EACCES` 或其他）把启动失败写成一句话。它只有一个操作 `restart`，调用 `ctx.mcpManager.restart('autolecture-local')`。
 
-[`src/open-canvas.ts`](src/open-canvas.ts) 通过 `ctx.tools.execute()`、在 MCP 管理器已有的连接上调用 al-mcp 的 `open_canvas` 工具。这是一次独立调用，不带 Agent 也不带 `log`，所以不写任何 Session 事件；这个文件是 AutoLecture 插件里同名文件的有意复制，因为一个插件不导入另一个插件的代码。[`src/work-page.ts`](src/work-page.ts) 算出文件夹，回答 `127.0.0.1` 上的地址。al-mcp 把画布服务器作为独立进程启动，已有活着的就复用。
+[`src/open-canvas.ts`](src/open-canvas.ts) 通过 `ctx.tools.execute()`、在 MCP 管理器已有的连接上调用 al-mcp 的 `open_canvas` 工具。这是一次独立调用，不带 Agent 也不带 `log`，所以不写任何 Session 事件；这个文件是 AutoLecture Cloud 插件里同名文件的有意复制，因为一个插件不导入另一个插件的代码。[`src/work-page.ts`](src/work-page.ts) 算出文件夹，回答 `127.0.0.1` 上的地址。al-mcp 把画布服务器作为独立进程启动，已有活着的就复用。
 
 浏览器侧的 [`src/client/index.ts`](src/client/index.ts) 在 `plugins.row.config` 里用 key `@autolecture/dsh-autolecture-local#autolecture-local` 注册行页面，数据来自 `ctx.configForms.get('autolecture-local')`。收到 `command/executed` 时，它用 `ctx.sidebarRight.openTab('browser', …)` 打开成功的 `/workpage-local` 给出的地址，没有浏览器标签时改开新窗口；别的命令一概不跟。
 
@@ -115,12 +115,12 @@ Host 侧的 [`src/index.ts`](src/index.ts) 加上系统提示词里的一节，�
 
 #### 模型看到什么
 
-插件加载期间，系统提示词在各 MCP 服务器小节之前包含下面这段文本；AutoLecture 插件开着时，排在它的文本之后。最后两句只在两个插件都提供工具时适用。
+插件加载期间，系统提示词在各 MCP 服务器小节之前包含下面这段文本；AutoLecture Cloud 插件开着时，排在它的文本之后。最后两句只在两个插件都提供工具时适用。
 
 ##### 指引文本
 
 ```markdown
-Tools named `mcp__autolecture-local__*` come from the AutoLecture (this computer) plugin, which runs al-mcp on this computer. In user-facing replies, call it AutoLecture on this computer, not MCP. These tools read and write files on this computer, so give them absolute paths (or paths that start with ~), and read a picture a tool made from the path it names. `mcp__autolecture-local__open_canvas` answers with the http://127.0.0.1 address of a film's work page; give that address to the user as a link, which opens beside the conversation. The user can also open it without you by typing /workpage-local. If no `mcp__autolecture-local__*` tool appears in your tool list, al-mcp did not start on this computer; ask the user to look at the AutoLecture (this computer) plugin page in Plugins. When `mcp__autolecture__*` tools are also in your tool list, the two keep separate files: a film lives either in a folder on this computer or in the user's folder on the AutoLecture server, and the tools of one cannot read the files of the other. Start new work on this computer unless the user asks for the cloud.
+Tools named `mcp__autolecture-local__*` come from the AutoLecture Local plugin, which runs al-mcp on this computer. In user-facing replies, call it AutoLecture on this computer, not MCP. These tools read and write files on this computer, so give them absolute paths (or paths that start with ~), and read a picture a tool made from the path it names. `mcp__autolecture-local__open_canvas` answers with the http://127.0.0.1 address of a film's work page; give that address to the user as a link, which opens beside the conversation. The user can also open it without you by typing /workpage-local. If no `mcp__autolecture-local__*` tool appears in your tool list, al-mcp did not start on this computer; ask the user to look at the AutoLecture Local plugin page in Plugins. When `mcp__autolecture__*` tools are also in your tool list, the two keep separate files: a film lives either in a folder on this computer or in the user's folder on the AutoLecture server, and the tools of one cannot read the files of the other. Start new work on this computer unless the user asks for the cloud.
 ```
 
 #### Token 影响
@@ -149,7 +149,7 @@ al-mcp 运行后，模型在 `### MCP server: autolecture-local` 下看到它的
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- 用这个插件做的片子，AutoLecture 插件看不到，反过来也一样。
+- 用这个插件做的片子，AutoLecture Cloud 插件看不到，反过来也一样。
 - 每执行一次 `/workpage-local` 就多开一个浏览器标签；画布显示静帧、记录和连线，不能播放视频或声音。
 - 作品页是 Host 的 `127.0.0.1` 上的页面，所以浏览器必须运行在 Host 所在的机器上。
 - `/workpage-local` 需要默认的 `toolLoading: eager`：设为 `on-demand` 时，它要调用的工具在 Agent 加载之前没有注册。

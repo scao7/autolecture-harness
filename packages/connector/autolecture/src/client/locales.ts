@@ -1,13 +1,13 @@
 /** Copy of the cloud work page tab. */
 
-/** Locale namespace of the AutoLecture plugin's browser half. */
+/** Locale namespace of the AutoLecture Cloud plugin's browser half. */
 export const NS = 'autolecture'
 
 /** English copy; its keys define {@link AutoLectureKey}. */
 export const en = {
   'workPage.films': 'AutoLecture films',
   'workPage.asking': 'Opening the work page…',
-  'workPage.unavailable': 'The work page did not open. AutoLecture may not be connected: look at the AutoLecture plugin page in Plugins, then try again.',
+  'workPage.unavailable': 'The work page did not open. AutoLecture may not be connected: look at the AutoLecture Cloud plugin page in Plugins, then try again.',
   'workPage.retry': 'Try again',
   'workPage.frame': 'AutoLecture work page',
 }

@@ -1,5 +1,5 @@
 /**
- * AutoLecture plugin: registers the hosted AutoLecture MCP server as `autolecture` with the shared MCP manager for
+ * AutoLecture Cloud plugin: registers the hosted AutoLecture MCP server as `autolecture` with the shared MCP manager for
  * this plugin's lifetime. The manager owns connection, OAuth authorization, saved grants, and sign-out. The plugin
  * tells the model that these tools keep their files on the AutoLecture server, shows the account on its Plugins page
  * while the account registry runs, and registers `/workpage`, which opens a film's work page beside the conversation.
@@ -23,13 +23,13 @@ export const inject = ['mcpManager', 'systemPrompt']
 // A fixed credential key lets a reinstalled plugin reuse its saved grant.
 const CREDENTIAL_KEY = 'mcp-client/autolecture'
 
-// True whether or not the plugin of AutoLecture on this computer is on beside this one.
-const GUIDANCE = 'Tools named `mcp__autolecture__*` come from the AutoLecture plugin and run on the AutoLecture server.'
+// True whether or not the AutoLecture Local plugin is on beside this one.
+const GUIDANCE = 'Tools named `mcp__autolecture__*` come from the AutoLecture Cloud plugin and run on the AutoLecture server.'
   + ' In user-facing replies, call it AutoLecture, not MCP.'
   + ' Their files live in the user\'s folder on that server, and every path given to them is written from the top of that folder, not as a path on this computer.'
   + ' The user sees a film\'s work page beside the conversation by typing /workpage and the film\'s folder name, or /workpage alone for the list of their films; suggest that when they want to look at a film.'
   + ' Do not call `mcp__autolecture__open_canvas` with `embed` yourself: the address it gives lets anyone who has it look at the user\'s films, and it must not go into a message.'
-  + ' If no `mcp__autolecture__*` tool appears in your tool list, the user\'s AutoLecture account is not connected yet; when a task needs these tools, ask the user to connect it on the AutoLecture plugin page in Plugins.'
+  + ' If no `mcp__autolecture__*` tool appears in your tool list, the user\'s AutoLecture account is not connected yet; when a task needs these tools, ask the user to connect it on the AutoLecture Cloud plugin page in Plugins.'
 
 /** AutoLecture MCP endpoint and tool loading for the managed server entry. */
 export interface Config {
@@ -40,7 +40,7 @@ export interface Config {
 }
 
 /* jscpd:ignore-start -- deliberate twin of dsh-notion and dsh-linear: the same MCP server and guidance registrations. */
-/** Runtime configuration schema for the AutoLecture plugin. */
+/** Runtime configuration schema for the AutoLecture Cloud plugin. */
 export const Config: z<Partial<Config>, Config> = z.object({
   url: z.string().default('https://mcp.autolecture.ai/mcp'),
   toolLoading: z.union(['eager', 'on-demand']).default('eager'),

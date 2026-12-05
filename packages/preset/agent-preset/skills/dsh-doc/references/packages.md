@@ -164,8 +164,8 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@autolecture/dsh-autolecture` | yes | AutoLecture plugin: AutoLecture's tools from the hosted MCP server, with the film's work page beside the conversation |
-| `@autolecture/dsh-autolecture-local` | yes | AutoLecture (this computer) plugin: AutoLecture's tools from al-mcp on this computer, with the work page of a film's folder beside the conversation |
+| `@autolecture/dsh-autolecture` | yes | AutoLecture Cloud plugin: AutoLecture's tools from the hosted MCP server, with the film's work page beside the conversation |
+| `@autolecture/dsh-autolecture-local` | yes | AutoLecture Local plugin: AutoLecture's tools from al-mcp on this computer, with the work page of a film's folder beside the conversation |
 | `@autolecture/dsh-chatgpt` | no | ChatGPT plugin: Sign in with ChatGPT on the Plugins page, and the OpenAI provider route while a sign-in is stored |
 | `@deepseek-ai/dsh-cli-account` | yes | Host Service of CLI app plugins: each plugin registers its third-party CLI and account, and the Service gives the model the CLI's absolute path, runs one account operation at a time, and shows the account on the Plugins page |
 | `@deepseek-ai/dsh-dingtalk` | yes | DingTalk plugin: the official dws CLI with its skills, and sign-in from the Plugins page |

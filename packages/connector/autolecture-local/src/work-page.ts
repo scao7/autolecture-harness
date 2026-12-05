@@ -12,7 +12,7 @@ import { WORK_PAGE_COMMAND, workPageAddress } from './shared.ts'
 // A conversation row shows one line and opens in full only when its text has more than one, so each sentence that is
 // more than a row long starts its own line.
 const NO_FOLDER = `This conversation has no folder.\nType the film's folder after the command, for example /${WORK_PAGE_COMMAND} ~/films/my-film`
-const NOT_STARTED = 'AutoLecture did not start on this computer, so the work page did not open.\nThe AutoLecture (this computer) plugin page in Plugins says why and what to change.'
+const NOT_STARTED = 'AutoLecture did not start on this computer, so the work page did not open.\nThe AutoLecture Local plugin page in Plugins says why and what to change.'
 
 /**
  * Write a path that starts at the home folder in full.

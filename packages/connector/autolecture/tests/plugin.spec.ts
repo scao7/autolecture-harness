@@ -1,4 +1,4 @@
-/** AutoLecture plugin over a real MCP manager profile and a loopback OAuth MCP server. */
+/** AutoLecture Cloud plugin over a real MCP manager profile and a loopback OAuth MCP server. */
 
 import { expect, it, vi } from 'vitest'
 import ConnectorAccounts from '@deepseek-ai/dsh-client-ui-connector-account'
@@ -17,14 +17,14 @@ import { COPY } from '../src/locales.ts'
 import * as AutoLecture from '../src/index.ts'
 
 // Verbatim pin of the model-visible guidance in src/index.ts.
-const GUIDANCE = 'Tools named `mcp__autolecture__*` come from the AutoLecture plugin and run on the AutoLecture server.'
+const GUIDANCE = 'Tools named `mcp__autolecture__*` come from the AutoLecture Cloud plugin and run on the AutoLecture server.'
   + ' In user-facing replies, call it AutoLecture, not MCP.'
   + ' Their files live in the user\'s folder on that server, and every path given to them is written from the top of that folder, not as a path on this computer.'
   + ' The user sees a film\'s work page beside the conversation by typing /workpage and the film\'s folder name, or /workpage alone for the list of their films; suggest that when they want to look at a film.'
   + ' Do not call `mcp__autolecture__open_canvas` with `embed` yourself: the address it gives lets anyone who has it look at the user\'s films, and it must not go into a message.'
-  + ' If no `mcp__autolecture__*` tool appears in your tool list, the user\'s AutoLecture account is not connected yet; when a task needs these tools, ask the user to connect it on the AutoLecture plugin page in Plugins.'
+  + ' If no `mcp__autolecture__*` tool appears in your tool list, the user\'s AutoLecture account is not connected yet; when a task needs these tools, ask the user to connect it on the AutoLecture Cloud plugin page in Plugins.'
 
-const NOT_CONNECTED = 'AutoLecture is not connected, so the work page did not open.\nConnect your AutoLecture account on the AutoLecture plugin page in Plugins.'
+const NOT_CONNECTED = 'AutoLecture is not connected, so the work page did not open.\nConnect your AutoLecture account on the AutoLecture Cloud plugin page in Plugins.'
 
 async function fixture(servers: Record<string, unknown> = {}) {
   const world = await oauthWorld()

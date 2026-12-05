@@ -13,7 +13,7 @@ import { WORK_PAGE_COMMAND, WORK_PAGE_PATH, cloudWorkPageText, type WorkPageAnsw
 
 // A conversation row shows one line and opens in full only when its text has more than one, so each sentence that is
 // more than a row long starts its own line.
-const NOT_CONNECTED = 'AutoLecture is not connected, so the work page did not open.\nConnect your AutoLecture account on the AutoLecture plugin page in Plugins.'
+const NOT_CONNECTED = 'AutoLecture is not connected, so the work page did not open.\nConnect your AutoLecture account on the AutoLecture Cloud plugin page in Plugins.'
 const NOT_OFFERED = 'The AutoLecture server does not offer a work page that can be shown here yet.'
 
 /** Asks for the work page of one film, or of the list of films when the name is empty. */

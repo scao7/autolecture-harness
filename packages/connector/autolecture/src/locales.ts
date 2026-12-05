@@ -22,8 +22,8 @@ export const COPY: McpAccountCopy<ShippedText> = {
       en: 'Connect your AutoLecture account',
     },
     body: {
-      zh: 'AutoLecture 插件已开启。用 Google 账号登录 AutoLecture 后，就可以在对话中做视频。',
-      en: 'The AutoLecture plugin is on. Sign in to AutoLecture with your Google account to make videos in conversations.',
+      zh: 'AutoLecture Cloud 插件已开启。用 Google 账号登录 AutoLecture 后，就可以在对话中做视频。',
+      en: 'The AutoLecture Cloud plugin is on. Sign in to AutoLecture with your Google account to make videos in conversations.',
     },
   },
   detail: {

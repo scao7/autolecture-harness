@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** The AutoLecture plugin's browser half: the work page tab, and the film a `/workpage` run opens in it. */
+/** The AutoLecture Cloud plugin's browser half: the work page tab, and the film a `/workpage` run opens in it. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'

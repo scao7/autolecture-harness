@@ -1,6 +1,6 @@
 /**
- * AutoLecture (this computer) plugin over a real MCP manager profile and a real stdio MCP server standing in for
- * al-mcp, alone and beside the AutoLecture plugin on a loopback OAuth MCP server.
+ * AutoLecture Local plugin over a real MCP manager profile and a real stdio MCP server standing in for
+ * al-mcp, alone and beside the AutoLecture Cloud plugin on a loopback OAuth MCP server.
  */
 
 import { fileURLToPath } from 'node:url'
@@ -26,12 +26,12 @@ const FIXTURE = fileURLToPath(new URL('../../../mcp/mcp-client/tests/fixture-ser
 const STAND_IN = { command: process.execPath, args: [FIXTURE] }
 
 // Verbatim pin of the model-visible guidance in src/index.ts.
-const GUIDANCE = 'Tools named `mcp__autolecture-local__*` come from the AutoLecture (this computer) plugin, which runs al-mcp on this computer.'
+const GUIDANCE = 'Tools named `mcp__autolecture-local__*` come from the AutoLecture Local plugin, which runs al-mcp on this computer.'
   + ' In user-facing replies, call it AutoLecture on this computer, not MCP.'
   + ' These tools read and write files on this computer, so give them absolute paths (or paths that start with ~), and read a picture a tool made from the path it names.'
   + ' `mcp__autolecture-local__open_canvas` answers with the http://127.0.0.1 address of a film\'s work page; give that address to the user as a link, which opens beside the conversation.'
   + ' The user can also open it without you by typing /workpage-local.'
-  + ' If no `mcp__autolecture-local__*` tool appears in your tool list, al-mcp did not start on this computer; ask the user to look at the AutoLecture (this computer) plugin page in Plugins.'
+  + ' If no `mcp__autolecture-local__*` tool appears in your tool list, al-mcp did not start on this computer; ask the user to look at the AutoLecture Local plugin page in Plugins.'
   + ' When `mcp__autolecture__*` tools are also in your tool list, the two keep separate files: a film lives either in a folder on this computer or in the user\'s folder on the AutoLecture server, and the tools of one cannot read the files of the other.'
   + ' Start new work on this computer unless the user asks for the cloud.'
 
@@ -152,14 +152,14 @@ it('registers /workpage-local while commands run, and withdraws it with the serv
   await vi.waitFor(async () => {
     expect(await run('')).toEqual({
       kind: 'error',
-      text: 'AutoLecture did not start on this computer, so the work page did not open.\nThe AutoLecture (this computer) plugin page in Plugins says why and what to change.',
+      text: 'AutoLecture did not start on this computer, so the work page did not open.\nThe AutoLecture Local plugin page in Plugins says why and what to change.',
     })
   })
   await plugin.dispose()
   expect(b.commands).toEqual([])
 })
 
-it('runs beside the AutoLecture plugin: each server has its own tool names, guidance, account and command', async () => {
+it('runs beside the AutoLecture Cloud plugin: each server has its own tool names, guidance, account and command', async () => {
   const b = await fixture()
   await b.ctx.plugin(ConnectorAccounts)
   await b.ctx.plugin(McpAccounts)
@@ -190,7 +190,7 @@ it('runs beside the AutoLecture plugin: each server has its own tool names, guid
 
   // The cloud section comes first, and this plugin's section says how the two differ.
   const prompt = await b.prompt()
-  const cloudAt = prompt.indexOf('Tools named `mcp__autolecture__*` come from the AutoLecture plugin')
+  const cloudAt = prompt.indexOf('Tools named `mcp__autolecture__*` come from the AutoLecture Cloud plugin')
   expect(cloudAt).toBeGreaterThanOrEqual(0)
   expect(prompt.indexOf(GUIDANCE)).toBeGreaterThan(cloudAt)
 

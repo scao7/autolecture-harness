@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The AutoLecture plugin registers the hosted AutoLecture MCP server as `autolecture` with the Host's shared [MCP manager](../../mcp/mcp-manager/README.md). The user connects it with an AutoLecture account on the plugin's page on the **Plugins** page, and the tools appear as `mcp__autolecture__*`. The tools run on the AutoLecture server and keep films in the user's folder there. `/workpage` opens a film's work page beside the conversation. AutoLecture on this computer, with no account, is a plugin of its own, [AutoLecture (this computer)](../autolecture-local/README.md); both can be on at once.
+The AutoLecture Cloud plugin registers the hosted AutoLecture MCP server as `autolecture` with the Host's shared [MCP manager](../../mcp/mcp-manager/README.md). The user connects it with an AutoLecture account on the plugin's page on the **Plugins** page, and the tools appear as `mcp__autolecture__*`. The tools run on the AutoLecture server and keep films in the user's folder there. `/workpage` opens a film's work page beside the conversation. AutoLecture on this computer, with no account, is a plugin of its own, [AutoLecture Local](../autolecture-local/README.md); both can be on at once.
 
 ## Table of Contents
 
@@ -31,7 +31,7 @@ The `web` profile template lists this bundle, so a new Web profile has it on. Th
 
 ### Connect the account
 
-Open **AutoLecture** on the **Plugins** page. The **AutoLecture cloud account** section shows the account's state and offers **Connect AutoLecture**; authorization finishes in the browser on the computer that runs the Host. Once connected, the section offers to authorize again and to sign out. The grant is saved under the credential key `mcp-client/autolecture` and is used again after the plugin is turned off and on.
+Open **AutoLecture Cloud** on the **Plugins** page. The **AutoLecture cloud account** section shows the account's state and offers **Connect AutoLecture**; authorization finishes in the browser on the computer that runs the Host. Once connected, the section offers to authorize again and to sign out. The grant is saved under the credential key `mcp-client/autolecture` and is used again after the plugin is turned off and on.
 
 ### Open a film's work page
 
@@ -41,9 +41,9 @@ The page is the server's view of the film, to look at only: every picture, clip,
 
 ### Use it beside AutoLecture on this computer
 
-[AutoLecture (this computer)](../autolecture-local/README.md) is a separate plugin, off until the user turns it on. The two differ in every name the user or the model meets:
+[AutoLecture Local](../autolecture-local/README.md) is a separate plugin, off until the user turns it on. The two differ in every name the user or the model meets:
 
-| | AutoLecture | AutoLecture (this computer) |
+| | AutoLecture Cloud | AutoLecture Local |
 |---|---|---|
 | Server and tool names | `autolecture`, `mcp__autolecture__*` | `autolecture-local`, `mcp__autolecture-local__*` |
 | Command | `/workpage` | `/workpage-local` |
@@ -83,7 +83,7 @@ The browser half, [`src/client/index.ts`](src/client/index.ts), registers the ta
 ## Further Exploration
 
 - [Connector packages](../README.md) — the group this application plugin belongs to.
-- [AutoLecture (this computer)](../autolecture-local/README.md) — the plugin that runs al-mcp on this computer.
+- [AutoLecture Local](../autolecture-local/README.md) — the plugin that runs al-mcp on this computer.
 - [MCP manager](../../mcp/mcp-manager/README.md) — registration lifetime, status, and OAuth authorization.
 - [MCP client](../../mcp/mcp-client/README.md) — the Streamable HTTP transport and reconnect policy.
 - [MCP account service](../../mcp/mcp-account/README.md) — the account section.
@@ -100,12 +100,12 @@ The browser half, [`src/client/index.ts`](src/client/index.ts), registers the ta
 
 #### What the model sees
 
-While the plugin is loaded, the system prompt contains the text below before the MCP server sections. It is the same whether or not AutoLecture (this computer) is on.
+While the plugin is loaded, the system prompt contains the text below before the MCP server sections. It is the same whether or not AutoLecture Local is on.
 
 ##### Guidance text
 
 ```markdown
-Tools named `mcp__autolecture__*` come from the AutoLecture plugin and run on the AutoLecture server. In user-facing replies, call it AutoLecture, not MCP. Their files live in the user's folder on that server, and every path given to them is written from the top of that folder, not as a path on this computer. The user sees a film's work page beside the conversation by typing /workpage and the film's folder name, or /workpage alone for the list of their films; suggest that when they want to look at a film. Do not call `mcp__autolecture__open_canvas` with `embed` yourself: the address it gives lets anyone who has it look at the user's films, and it must not go into a message. If no `mcp__autolecture__*` tool appears in your tool list, the user's AutoLecture account is not connected yet; when a task needs these tools, ask the user to connect it on the AutoLecture plugin page in Plugins.
+Tools named `mcp__autolecture__*` come from the AutoLecture Cloud plugin and run on the AutoLecture server. In user-facing replies, call it AutoLecture, not MCP. Their files live in the user's folder on that server, and every path given to them is written from the top of that folder, not as a path on this computer. The user sees a film's work page beside the conversation by typing /workpage and the film's folder name, or /workpage alone for the list of their films; suggest that when they want to look at a film. Do not call `mcp__autolecture__open_canvas` with `embed` yourself: the address it gives lets anyone who has it look at the user's films, and it must not go into a message. If no `mcp__autolecture__*` tool appears in your tool list, the user's AutoLecture account is not connected yet; when a task needs these tools, ask the user to connect it on the AutoLecture Cloud plugin page in Plugins.
 ```
 
 #### Token effect
@@ -134,7 +134,7 @@ The tools and instructions appear when the server connects and disappear when it
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- A film made with this plugin is not visible to AutoLecture (this computer), and the other way round.
+- A film made with this plugin is not visible to AutoLecture Local, and the other way round.
 - The view may be framed only by a page on `127.0.0.1` or `localhost`, so the browser must reach the Host under one of those names.
 - `/workpage` needs `toolLoading: eager`, the default: with `on-demand` the tool it calls is not registered until an agent loads it.
 - A first `/workpage` asks the server twice: once by the command, to say plainly when there is no page, and once by the tab.

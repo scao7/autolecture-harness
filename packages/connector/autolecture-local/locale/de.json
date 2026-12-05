@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "AutoLecture (dieser Computer)",
+    "title": "AutoLecture Local",
     "description": "Erstellen Sie Videos mit AutoLecture auf diesem Computer: al-mcp läuft hier ohne Anmeldung, und ein Film ist ein Ordner auf diesem Computer.",
     "detail": "docs/DETAIL.md"
   }

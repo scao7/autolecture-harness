@@ -65,7 +65,7 @@ it('says what to type when the conversation has no folder, without asking al-mcp
 it('says where to look when al-mcp is not running, and gives back what al-mcp said when there is no page', async () => {
   expect(await command({ state: 'offline' }).run('', '/films/demo-film')).toEqual({
     kind: 'error',
-    text: 'AutoLecture did not start on this computer, so the work page did not open.\nThe AutoLecture (this computer) plugin page in Plugins says why and what to change.',
+    text: 'AutoLecture did not start on this computer, so the work page did not open.\nThe AutoLecture Local plugin page in Plugins says why and what to change.',
   })
   expect(await command({ state: 'refused', text: 'no folder at /films/demo-film' }).run('', '/films/demo-film')).toEqual({
     kind: 'error', text: 'The work page did not open:\nno folder at /films/demo-film',

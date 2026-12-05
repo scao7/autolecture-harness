@@ -1,6 +1,6 @@
 {
   "name": "@autolecture/dsh-autolecture-local",
-  "description": "AutoLecture (this computer) plugin: AutoLecture's tools from al-mcp on this computer, with the work page of a film's folder beside the conversation",
+  "description": "AutoLecture Local plugin: AutoLecture's tools from al-mcp on this computer, with the work page of a film's folder beside the conversation",
   "version": "0.2.3-alpha.3",
   "private": true,
   "icon": "./icon.svg",

@@ -1,5 +1,5 @@
 /**
- * The AutoLecture (this computer) plugin's browser half: the row page on the Plugins page that holds the command that
+ * The AutoLecture Local plugin's browser half: the row page on the Plugins page that holds the command that
  * starts al-mcp, and the work page a `/workpage-local` run names, opened beside the conversation in the Browser.
  */
 import type { Context } from '@deepseek-ai/cordis'
@@ -21,7 +21,7 @@ export type { AutoLectureLocalKey } from './locales.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
-    /** AutoLecture (this computer) row page copy. */
+    /** AutoLecture Local row page copy. */
     'autolecture-local': AutoLectureLocalKey
   }
 }
@@ -41,7 +41,7 @@ export function apply(ctx: Context): void {
     name: 'plugins.row.config', key: `${PACKAGE_NAME}#${ENTRY_ID}`, locale: NS, inject: () => form.inject(),
   }, CommandSettings))), 'autolecture-local: row page')
   // The Host answers `/workpage-local` with the page's address on 127.0.0.1, shown where chat links are. Only this
-  // plugin's own command is followed: the AutoLecture plugin answers `/workpage` itself.
+  // plugin's own command is followed: the AutoLecture Cloud plugin answers `/workpage` itself.
   ctx.on('command/executed', (sessionId, name, result) => {
     if (name !== WORK_PAGE_COMMAND || result.kind !== 'success') return
     const url = workPageAddress(result.text ?? '')

@@ -1,4 +1,4 @@
-/** Build the AutoLecture plugin's Host and browser entry points. */
+/** Build the AutoLecture Cloud plugin's Host and browser entry points. */
 import { clientBundle } from '../../client/tsdown.client.ts'
 
 export default clientBundle(import.meta.dirname, ['lib/types/index.js'], { hostPhase: true })

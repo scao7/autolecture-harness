@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "AutoLecture（这台电脑）",
+    "title": "AutoLecture Local",
     "description": "在这台电脑上用 AutoLecture 做视频：由这里的 al-mcp 运行，不用登录，片子是这台电脑上的文件夹。",
     "detail": "docs/DETAIL.zh.md"
   }

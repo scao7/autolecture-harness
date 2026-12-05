@@ -1,5 +1,5 @@
 /**
- * The AutoLecture plugin's browser half: the work page a `/workpage` run names, opened beside the conversation in this
+ * The AutoLecture Cloud plugin's browser half: the work page a `/workpage` run names, opened beside the conversation in this
  * package's own tab, whose address must not be stored.
  */
 import type { Context } from '@deepseek-ai/cordis'

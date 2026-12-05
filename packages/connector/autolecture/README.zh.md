@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-AutoLecture 插件把托管的 AutoLecture MCP 服务器以 `autolecture` 这个名字注册到 Host 共用的 [MCP 管理器](../../mcp/mcp-manager/README.zh.md)。用户在**插件**页面上这个插件的详情页用 AutoLecture 账号连接，工具以 `mcp__autolecture__*` 出现。工具在 AutoLecture 的服务器上运行，片子存在用户在服务器上的文件夹里。`/workpage` 把片子的作品页打开在对话旁边。在这台电脑上、不用账号的 AutoLecture 是另一个插件：[AutoLecture（这台电脑）](../autolecture-local/README.zh.md)；两个可以同时开。
+AutoLecture Cloud 插件把托管的 AutoLecture MCP 服务器以 `autolecture` 这个名字注册到 Host 共用的 [MCP 管理器](../../mcp/mcp-manager/README.zh.md)。用户在**插件**页面上这个插件的详情页用 AutoLecture 账号连接，工具以 `mcp__autolecture__*` 出现。工具在 AutoLecture 的服务器上运行，片子存在用户在服务器上的文件夹里。`/workpage` 把片子的作品页打开在对话旁边。在这台电脑上、不用账号的 AutoLecture 是另一个插件：[AutoLecture Local](../autolecture-local/README.zh.md)；两个可以同时开。
 
 ## 目录
 
@@ -31,7 +31,7 @@ AutoLecture 插件把托管的 AutoLecture MCP 服务器以 `autolecture` 这个
 
 ### 连接账号
 
-在**插件**页面打开 **AutoLecture**。**AutoLecture 云端账号**区块显示账号的状态，并提供**连接 AutoLecture**；授权在运行 Host 的那台电脑的浏览器里完成。连上以后，区块提供重新授权和退出登录。grant 保存在凭据 key `mcp-client/autolecture` 下，插件关掉再打开后继续使用。
+在**插件**页面打开 **AutoLecture Cloud**。**AutoLecture 云端账号**区块显示账号的状态，并提供**连接 AutoLecture**；授权在运行 Host 的那台电脑的浏览器里完成。连上以后，区块提供重新授权和退出登录。grant 保存在凭据 key `mcp-client/autolecture` 下，插件关掉再打开后继续使用。
 
 ### 打开片子的作品页
 
@@ -41,9 +41,9 @@ AutoLecture 插件把托管的 AutoLecture MCP 服务器以 `autolecture` 这个
 
 ### 和这台电脑上的 AutoLecture 一起用
 
-[AutoLecture（这台电脑）](../autolecture-local/README.zh.md)是另一个插件，用户打开之前是关着的。用户和模型会碰到的每个名字，两者都不一样：
+[AutoLecture Local](../autolecture-local/README.zh.md)是另一个插件，用户打开之前是关着的。用户和模型会碰到的每个名字，两者都不一样：
 
-| | AutoLecture | AutoLecture（这台电脑） |
+| | AutoLecture Cloud | AutoLecture Local |
 |---|---|---|
 | 服务器名和工具名 | `autolecture`，`mcp__autolecture__*` | `autolecture-local`，`mcp__autolecture-local__*` |
 | 命令 | `/workpage` | `/workpage-local` |
@@ -83,7 +83,7 @@ Host 侧的 [`src/index.ts`](src/index.ts) 用 `ctx.mcpManager.register('autolec
 ## 进一步探索
 
 - [连接器包](../README.zh.md)——这个应用插件所属的分组。
-- [AutoLecture（这台电脑）](../autolecture-local/README.zh.md)——在这台电脑上运行 al-mcp 的插件。
+- [AutoLecture Local](../autolecture-local/README.zh.md)——在这台电脑上运行 al-mcp 的插件。
 - [MCP 管理器](../../mcp/mcp-manager/README.zh.md)——注册的生命周期、状态和 OAuth 授权。
 - [MCP 客户端](../../mcp/mcp-client/README.zh.md)——Streamable HTTP 传输和重连策略。
 - [MCP 账号服务](../../mcp/mcp-account/README.zh.md)——账号区块。
@@ -100,12 +100,12 @@ Host 侧的 [`src/index.ts`](src/index.ts) 用 `ctx.mcpManager.register('autolec
 
 #### 模型看到什么
 
-插件加载期间，系统提示词在各 MCP 服务器小节之前包含下面这段文本。AutoLecture（这台电脑）开没开，它都一样。
+插件加载期间，系统提示词在各 MCP 服务器小节之前包含下面这段文本。AutoLecture Local 开没开，它都一样。
 
 ##### 指引文本
 
 ```markdown
-Tools named `mcp__autolecture__*` come from the AutoLecture plugin and run on the AutoLecture server. In user-facing replies, call it AutoLecture, not MCP. Their files live in the user's folder on that server, and every path given to them is written from the top of that folder, not as a path on this computer. The user sees a film's work page beside the conversation by typing /workpage and the film's folder name, or /workpage alone for the list of their films; suggest that when they want to look at a film. Do not call `mcp__autolecture__open_canvas` with `embed` yourself: the address it gives lets anyone who has it look at the user's films, and it must not go into a message. If no `mcp__autolecture__*` tool appears in your tool list, the user's AutoLecture account is not connected yet; when a task needs these tools, ask the user to connect it on the AutoLecture plugin page in Plugins.
+Tools named `mcp__autolecture__*` come from the AutoLecture Cloud plugin and run on the AutoLecture server. In user-facing replies, call it AutoLecture, not MCP. Their files live in the user's folder on that server, and every path given to them is written from the top of that folder, not as a path on this computer. The user sees a film's work page beside the conversation by typing /workpage and the film's folder name, or /workpage alone for the list of their films; suggest that when they want to look at a film. Do not call `mcp__autolecture__open_canvas` with `embed` yourself: the address it gives lets anyone who has it look at the user's films, and it must not go into a message. If no `mcp__autolecture__*` tool appears in your tool list, the user's AutoLecture account is not connected yet; when a task needs these tools, ask the user to connect it on the AutoLecture Cloud plugin page in Plugins.
 ```
 
 #### Token 影响
@@ -134,7 +134,7 @@ Tools named `mcp__autolecture__*` come from the AutoLecture plugin and run on th
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- 用这个插件做的片子，AutoLecture（这台电脑）看不到，反过来也一样。
+- 用这个插件做的片子，AutoLecture Local 看不到，反过来也一样。
 - 视图只允许 `127.0.0.1` 或 `localhost` 上的页面嵌入，所以浏览器必须用这两个名字之一访问 Host。
 - `/workpage` 需要默认的 `toolLoading: eager`：设为 `on-demand` 时，它要调用的工具在 Agent 加载之前没有注册。
 - 第一次 `/workpage` 会向服务器要两次：命令要一次，好在没有页面时说清楚；标签再要一次。

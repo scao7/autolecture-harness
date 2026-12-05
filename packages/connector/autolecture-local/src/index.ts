@@ -1,5 +1,5 @@
 /**
- * AutoLecture (this computer) plugin: has the shared MCP manager start al-mcp on this computer as the stdio MCP server
+ * AutoLecture Local plugin: has the shared MCP manager start al-mcp on this computer as the stdio MCP server
  * `autolecture-local`, with no sign-in. The plugin tells the model that these tools read and write files on this
  * computer, shows on its Plugins page whether al-mcp started while the account registry runs, and registers
  * `/workpage-local`, which opens the work page of a film's folder beside the conversation. The hosted AutoLecture
@@ -23,13 +23,13 @@ import { fromHome, workPageCommand } from './work-page.ts'
 export const name = 'autolecture-local'
 export const inject = ['mcpManager', 'systemPrompt']
 
-// The last two sentences apply only while the AutoLecture plugin is on beside this one; the rest is true either way.
-const GUIDANCE = 'Tools named `mcp__autolecture-local__*` come from the AutoLecture (this computer) plugin, which runs al-mcp on this computer.'
+// The last two sentences apply only while the AutoLecture Cloud plugin is on beside this one; the rest is true either way.
+const GUIDANCE = 'Tools named `mcp__autolecture-local__*` come from the AutoLecture Local plugin, which runs al-mcp on this computer.'
   + ' In user-facing replies, call it AutoLecture on this computer, not MCP.'
   + ' These tools read and write files on this computer, so give them absolute paths (or paths that start with ~), and read a picture a tool made from the path it names.'
   + ' `mcp__autolecture-local__open_canvas` answers with the http://127.0.0.1 address of a film\'s work page; give that address to the user as a link, which opens beside the conversation.'
   + ' The user can also open it without you by typing /workpage-local.'
-  + ' If no `mcp__autolecture-local__*` tool appears in your tool list, al-mcp did not start on this computer; ask the user to look at the AutoLecture (this computer) plugin page in Plugins.'
+  + ' If no `mcp__autolecture-local__*` tool appears in your tool list, al-mcp did not start on this computer; ask the user to look at the AutoLecture Local plugin page in Plugins.'
   + ' When `mcp__autolecture__*` tools are also in your tool list, the two keep separate files: a film lives either in a folder on this computer or in the user\'s folder on the AutoLecture server, and the tools of one cannot read the files of the other.'
   + ' Start new work on this computer unless the user asks for the cloud.'
 
@@ -47,7 +47,7 @@ export interface Config {
 
 type ConfigInput = Partial<Omit<Config, 'command'> & { command: string }>
 
-/** Runtime configuration schema for the AutoLecture (this computer) plugin; Settings exposes `command`. */
+/** Runtime configuration schema for the AutoLecture Local plugin; Settings exposes `command`. */
 export const Config = z.object({
   command: z.string().default('al-mcp').volatile(),
   args: z.array(String).default([]),
