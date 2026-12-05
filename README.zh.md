@@ -4,7 +4,7 @@
 
 > 这是 [scao7/autolecture-harness](https://github.com/scao7/autolecture-harness)，[deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) 的一个 fork。它基于 DeepSeek Harness 构建，不是 DeepSeek 的官方产品。上游代码仍遵循其 [MIT 许可证](LICENSE)，Copyright (c) 2026 DeepSeek。“DeepSeek Harness”是 DeepSeek 的商标（[品牌指南](BRAND_GUIDELINES.zh.md)）。
 >
-> 这个分支上 AutoLecture 的改动：Web UI 里的 AutoLecture 图标和名称（`packages/client/ui-brand-autolecture`，替换 `ui-brand-official`）、AutoLecture 的图标与标题，以及 AutoLecture 连接器（`packages/connector/autolecture`）；连接器注册托管的 MCP 服务器 `https://mcp.autolecture.ai/mcp`（Streamable HTTP + OAuth），默认开启；`/workpage` 在对话旁边打开片子的作品页；ChatGPT 插件（`packages/connector/chatgpt`，默认关闭），用 ChatGPT 登录来使用 OpenAI 模型；以及默认使用深色配色。下一节之后是上游的 README。
+> 这个分支上 AutoLecture 的改动：Web UI 里的 AutoLecture 图标和名称（`packages/client/ui-brand-autolecture`，替换 `ui-brand-official`）、AutoLecture 的图标与标题，以及 AutoLecture 连接器（`packages/connector/autolecture`）；连接器注册托管的 MCP 服务器 `https://mcp.autolecture.ai/mcp`（Streamable HTTP + OAuth），默认开启；`/workpage` 在对话旁边打开片子的作品页；AutoLecture（这台电脑）插件（`packages/connector/autolecture-local`，默认关闭），在这台电脑上运行 `al-mcp`；ChatGPT 插件（`packages/connector/chatgpt`，默认关闭），用 ChatGPT 登录来使用 OpenAI 模型；以及默认使用深色配色。下一节之后是上游的 README。
 
 <a id="use-autolecture-harness"></a>
 
@@ -41,7 +41,7 @@ corepack pnpm dsh web
 
 ### 可选
 
-- **在这台电脑上运行 AutoLecture。** AutoLecture 插件页可以改用这台电脑上的 `al-mcp` 运行工具，不经过服务器；这时文件留在这台电脑上，也不需要 AutoLecture 账号。`al-mcp` 还没有公开发布。
+- **在这台电脑上运行 AutoLecture。** 在「插件」页打开 **AutoLecture（这台电脑）**，并在它的页面里填上启动 `al-mcp` 的命令；`al-mcp` 在 PATH 里时用默认值就行。它的工具在这台电脑上运行，片子是这台电脑上的文件夹，不需要 AutoLecture 账号。`/workpage-local` 打开对话所在文件夹的作品页。它可以和 AutoLecture 同时开着，各自保存各自的片子，工具名也不同。`al-mcp` 还没有公开发布。
 - **用 ChatGPT 套餐使用 OpenAI 模型。** 在「插件」页打开 **ChatGPT**，并在那里用 ChatGPT 登录。之后模型列表里会出现 OpenAI 为你的账号列出的模型，用量计入该套餐。
 
 ---

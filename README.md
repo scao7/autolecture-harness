@@ -4,7 +4,7 @@ English | [中文](README.zh.md)
 
 > This is [scao7/autolecture-harness](https://github.com/scao7/autolecture-harness), a fork of [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness). It is built on DeepSeek Harness and is not an official DeepSeek product. Upstream code stays under its [MIT license](LICENSE), Copyright (c) 2026 DeepSeek. "DeepSeek Harness" is a trademark of DeepSeek ([brand guidelines](BRAND_GUIDELINES.md)).
 >
-> AutoLecture changes on this branch: the AutoLecture mark and name in the Web UI (`packages/client/ui-brand-autolecture`, replacing `ui-brand-official`), AutoLecture icons and title, and the AutoLecture connector (`packages/connector/autolecture`), which registers the hosted MCP server `https://mcp.autolecture.ai/mcp` (Streamable HTTP + OAuth) and is on by default; `/workpage` opens a film's work page beside the conversation; the ChatGPT plugin (`packages/connector/chatgpt`, off by default), which signs in with ChatGPT for OpenAI models; and a dark palette by default. The upstream README follows the next section.
+> AutoLecture changes on this branch: the AutoLecture mark and name in the Web UI (`packages/client/ui-brand-autolecture`, replacing `ui-brand-official`), AutoLecture icons and title, and the AutoLecture connector (`packages/connector/autolecture`), which registers the hosted MCP server `https://mcp.autolecture.ai/mcp` (Streamable HTTP + OAuth) and is on by default; `/workpage` opens a film's work page beside the conversation; the AutoLecture (this computer) plugin (`packages/connector/autolecture-local`, off by default), which runs `al-mcp` on this computer; the ChatGPT plugin (`packages/connector/chatgpt`, off by default), which signs in with ChatGPT for OpenAI models; and a dark palette by default. The upstream README follows the next section.
 
 ## Use AutoLecture Harness
 
@@ -33,7 +33,7 @@ The last command serves the Web UI at `http://127.0.0.1:3080` and opens it in yo
 
 ### Options
 
-- **AutoLecture on this computer.** The AutoLecture plugin page can run the tools from `al-mcp` on this computer instead of the server; files then stay on this computer and no AutoLecture account is needed. `al-mcp` is not published yet.
+- **AutoLecture on this computer.** Turn on **AutoLecture (this computer)** on the Plugins page and, on its page, fill in the command that starts `al-mcp`; the default `al-mcp` works when the program is on your PATH. Its tools run on this computer, the films are folders on this computer, and no AutoLecture account is needed. `/workpage-local` opens the work page of the conversation's folder. It can be on together with AutoLecture; each keeps its own films, and their tool names differ. `al-mcp` is not published yet.
 - **OpenAI models through a ChatGPT plan.** Turn on **ChatGPT** on the Plugins page and sign in with ChatGPT there. The model list then offers the models OpenAI lists for your account, and usage counts against that plan.
 
 ---
