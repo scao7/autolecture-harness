@@ -6,7 +6,7 @@
   "icon": "./icon.svg",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/scao7/autolecture-agent.git",
+    "url": "git+https://github.com/scao7/autolecture-harness.git",
     "directory": "packages/connector/autolecture"
   },
   "type": "module",
