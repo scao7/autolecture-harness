@@ -11,7 +11,9 @@ import type { CommandDefinition } from '@deepseek-ai/dsh-commands'
 import { askOpenCanvas } from './open-canvas.ts'
 import { WORK_PAGE_COMMAND, WORK_PAGE_PATH, cloudWorkPageText, type WorkPageAnswer } from './shared.ts'
 
-const NOT_CONNECTED = 'AutoLecture is not connected, so the work page did not open. Connect your AutoLecture account on the AutoLecture plugin page in Plugins.'
+// A conversation row shows one line and opens in full only when its text has more than one, so each sentence that is
+// more than a row long starts its own line.
+const NOT_CONNECTED = 'AutoLecture is not connected, so the work page did not open.\nConnect your AutoLecture account on the AutoLecture plugin page in Plugins.'
 const NOT_OFFERED = 'The AutoLecture server does not offer a work page that can be shown here yet.'
 
 /** Asks for the work page of one film, or of the list of films when the name is empty. */
@@ -32,7 +34,7 @@ export function pickWorkPage(said: string, serverUrl: string, film: string): Wor
   const view = own.find(address => new URL(address).pathname.startsWith('/v/'))
   if (view !== undefined) return { url: view }
   const signedIn = film === '' ? undefined : own.find(address => !new URL(address).pathname.startsWith('/v/'))
-  return { refused: signedIn === undefined ? NOT_OFFERED : `${NOT_OFFERED} Open it in your own browser, signed in: ${signedIn}` }
+  return { refused: signedIn === undefined ? NOT_OFFERED : `${NOT_OFFERED}\nOpen it in your own browser, signed in: ${signedIn}` }
 }
 
 /**
@@ -46,7 +48,7 @@ export function pickWorkPage(said: string, serverUrl: string, film: string): Wor
 export async function askCloudWorkPage(ctx: Context, serverUrl: string, film: string, signal: AbortSignal): Promise<WorkPageAnswer> {
   const answer = await askOpenCanvas(ctx, { folder: film === '' ? '.' : film, embed: true }, signal)
   if (answer.state === 'offline') return { refused: NOT_CONNECTED }
-  if (answer.state === 'refused') return { refused: `The work page did not open: ${answer.text}` }
+  if (answer.state === 'refused') return { refused: `The work page did not open:\n${answer.text}` }
   return pickWorkPage(answer.text, serverUrl, film)
 }
 

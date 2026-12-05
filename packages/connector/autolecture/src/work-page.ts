@@ -9,8 +9,10 @@ import type { CommandDefinition } from '@deepseek-ai/dsh-commands'
 import type { CanvasAnswer } from './open-canvas.ts'
 import { WORK_PAGE_COMMAND, workPageAddress } from './shared.ts'
 
-const NO_FOLDER = 'This conversation has no folder. Type the film\'s folder after the command, for example /workpage ~/films/my-film'
-const NOT_STARTED = 'AutoLecture did not start on this computer, so the work page did not open. The AutoLecture plugin page in Plugins says why and what to change.'
+// A conversation row shows one line and opens in full only when its text has more than one, so each sentence that is
+// more than a row long starts its own line.
+const NO_FOLDER = 'This conversation has no folder.\nType the film\'s folder after the command, for example /workpage ~/films/my-film'
+const NOT_STARTED = 'AutoLecture did not start on this computer, so the work page did not open.\nThe AutoLecture plugin page in Plugins says why and what to change.'
 
 /**
  * Write a path that starts at the home folder in full.
@@ -39,9 +41,9 @@ export function workPageCommand(ask: (folder: string, signal: AbortSignal) => Pr
       if (folder === undefined) return { kind: 'error', text: NO_FOLDER }
       const answer = await ask(folder, signal)
       if (answer.state === 'offline') return { kind: 'error', text: NOT_STARTED }
-      if (answer.state === 'refused') return { kind: 'error', text: `The work page did not open: ${answer.text}` }
+      if (answer.state === 'refused') return { kind: 'error', text: `The work page did not open:\n${answer.text}` }
       const url = workPageAddress(answer.text)
-      if (url === undefined) return { kind: 'error', text: `The work page did not open: al-mcp answered without an address: ${answer.text}` }
+      if (url === undefined) return { kind: 'error', text: `The work page did not open:\nal-mcp answered without an address: ${answer.text}` }
       return { kind: 'success', text: `Work page of ${basename(folder)}: ${url}` }
     },
   }

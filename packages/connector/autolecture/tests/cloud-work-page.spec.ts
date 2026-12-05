@@ -18,7 +18,7 @@ it('says the server does not offer the page when the answer is the signed-in add
   const said = 'the canvas of 试片: https://mcp.example.test/me/c/%E8%AF%95%E7%89%87/ — the user opens it in a browser, signed in'
   const answer = pickWorkPage(said, SERVER, '试片')
   expect(answer).toEqual({
-    refused: 'The AutoLecture server does not offer a work page that can be shown here yet. Open it in your own browser, signed in: https://mcp.example.test/me/c/%E8%AF%95%E7%89%87/',
+    refused: 'The AutoLecture server does not offer a work page that can be shown here yet.\nOpen it in your own browser, signed in: https://mcp.example.test/me/c/%E8%AF%95%E7%89%87/',
   })
   expect(pickWorkPage('the canvas of .: https://mcp.example.test/me/c/./ — signed in', SERVER, '')).toEqual({
     refused: 'The AutoLecture server does not offer a work page that can be shown here yet.',

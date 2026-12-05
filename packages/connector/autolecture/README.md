@@ -54,7 +54,7 @@ A failed start shows one sentence that names the command, followed by the manage
 
 ### Open a film's work page
 
-Type `/workpage` in a conversation. The page opens in the right Sidebar, beside the conversation, and no model call is made.
+Type `/workpage` in a conversation. The page opens in the right Sidebar, beside the conversation, and no model call is made. When the command's answer is longer than its row, click the row to read all of it.
 
 | Mode | `/workpage` | `/workpage <name>` | Opens in |
 |---|---|---|---|

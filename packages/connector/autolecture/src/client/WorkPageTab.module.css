@@ -15,6 +15,7 @@
   padding: 24px;
   font-size: 13px;
   line-height: 1.6;
+  white-space: pre-line;
   color: var(--dsw-alias-label-secondary);
   overflow-wrap: anywhere;
 }
