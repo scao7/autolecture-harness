@@ -11,6 +11,34 @@
 
 每个包的条目用三个标识符标注：`inject` 列出插件注入的服务键，其 `cordis.yml` 树还必须加载这些服务的提供者；`refs` 列出声明引用、但未粘贴在此处的类型；`source` 链接到声明配置的源文件。范围限定为 harness 层级（`packages/`）；配置树还可能加载的 vendored cordis 插件（控制台日志记录器等）固定为上游源代码（参见 [vendoring policy](../vendor/README.md)），未收录于此目录。
 
+<!-- BEGIN GENERATED config-catalog:@autolecture/dsh-autolecture -->
+<a id="autolecturedsh-autolecture"></a>
+
+## `@autolecture/dsh-autolecture`
+
+- `inject`: `mcpManager` · `systemPrompt`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/connector/autolecture/src/index.ts:47`](../packages/connector/autolecture/src/index.ts)
+
+```ts config-catalog
+/** Where AutoLecture's tools run, and how each place is reached. */
+export interface Config {
+  /** `cloud` (default) uses the hosted AutoLecture server; `local` starts al-mcp on this computer. */
+  mode: Volatile<'cloud' | 'local'>
+  /** `local`: the program that starts al-mcp as a stdio MCP server, as a name on PATH or a path; `~/` is this user's home. */
+  command: Volatile<string>
+  /** `local`: arguments passed to the command without shell interpolation. */
+  args: string[]
+  /** `local`: extra environment for al-mcp, such as `AL_WHISPER_MODEL`. */
+  env: Record<string, string>
+  /** `cloud`: Streamable HTTP MCP endpoint; defaults to the hosted AutoLecture server. */
+  url: string
+  /** `eager` (default) sends every AutoLecture tool to each agent; `on-demand` keeps them hidden until an agent loads them. */
+  toolLoading: 'eager' | 'on-demand'
+}
+```
+<!-- END GENERATED config-catalog:@autolecture/dsh-autolecture -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-acp -->
 <a id="deepseek-aidsh-acp"></a>
 
@@ -6182,6 +6210,7 @@ export interface Config {
 <!-- BEGIN GENERATED config-catalog:no-config -->
 | `package` | `inject` | `source` |
 | --- | --- | --- |
+| `@autolecture/dsh-client-ui-brand` | — | [`packages/client/ui-brand-autolecture/src/index.ts`](../packages/client/ui-brand-autolecture/src/index.ts) |
 | `@deepseek-ai/dsh-acp-app` | `cmdlineArgs` | [`packages/bundle/acp-app/src/index.ts`](../packages/bundle/acp-app/src/index.ts) |
 | `@deepseek-ai/dsh-agent` | `sessionProjections` | [`packages/core/agent/src/index.ts`](../packages/core/agent/src/index.ts) |
 | `@deepseek-ai/dsh-api-remote-access` | — | [`packages/api/remote-access/src/index.ts`](../packages/api/remote-access/src/index.ts) |

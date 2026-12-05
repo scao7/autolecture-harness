@@ -513,6 +513,12 @@
       "@deepseek-ai/dsh-ptc-runtime-node/configuration": ["./packages/ptc-runtime/ptc-runtime-node/src/configuration.ts"],
       "@deepseek-ai/dsh-message-feedback/types": ["./packages/feedback/message-feedback/src/types.ts"],
       "@deepseek-ai/dsh-webhook/types": ["./packages/experimental/webhook/src/types.ts"],
+      // The AutoLecture packages. Their npm names are outside the `@deepseek-ai/dsh-` prefix, so the generated
+      // region below cannot map them.
+      "@autolecture/dsh-autolecture": ["./packages/connector/autolecture/src/index.ts"],
+      "@autolecture/dsh-autolecture/client": ["./packages/connector/autolecture/src/client/index.ts"],
+      "@autolecture/dsh-client-ui-brand": ["./packages/client/ui-brand-autolecture/src/index.ts"],
+      "@autolecture/dsh-client-ui-brand/client": ["./packages/client/ui-brand-autolecture/src/client/index.ts"],
       // BEGIN generated package aliases — pnpm run gen-tsconfig-paths
       "@deepseek-ai/dsh-acp": ["./packages/acp/acp/src"],
       "@deepseek-ai/dsh-acp-app": ["./packages/bundle/acp-app/src"],
