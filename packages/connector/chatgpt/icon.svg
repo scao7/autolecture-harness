@@ -1,0 +1,11 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M11 8H25C27.76 8 30 10.24 30 13V20C30 22.76 27.76 25 25 25H18.4L13 29.2V25H11C8.24 25 6 22.76 6 20V13C6 10.24 8.24 8 11 8Z" fill="url(#chatgpt-account-bubble)" fill-opacity="0.8" />
+  <circle cx="18" cy="13.6" r="2.5" fill="#FFFFFF" />
+  <path d="M13.4 21C14.1 18.9 15.9 17.7 18 17.7C20.1 17.7 21.9 18.9 22.6 21" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+  <defs>
+    <linearGradient id="chatgpt-account-bubble" x1="18" y1="8" x2="18" y2="29.2" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7AC2FF" />
+      <stop offset="1" stop-color="#4A65E8" />
+    </linearGradient>
+  </defs>
+</svg>

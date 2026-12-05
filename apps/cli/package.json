@@ -29,6 +29,7 @@
   "license": "MIT",
   "dependencies": {
     "@autolecture/dsh-autolecture": "workspace:*",
+    "@autolecture/dsh-chatgpt": "workspace:*",
     "@deepseek-ai/cordis": "workspace:~",
     "@deepseek-ai/dsh-hmr": "workspace:*",
     "@deepseek-ai/cordis-plugin-include": "workspace:~",

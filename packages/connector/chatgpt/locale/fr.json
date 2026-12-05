@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ChatGPT",
+    "description": "Utilisez les modèles OpenAI dans les conversations avec votre abonnement ChatGPT : connectez-vous sur la page de ce plugin, puis sélectionnez un modèle OpenAI. L’utilisation est décomptée de cet abonnement, et la connexion envoie à OpenAI un identifiant de cette installation."
+  }
+}

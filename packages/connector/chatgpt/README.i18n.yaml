@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/connector/chatgpt/README.md
+/:
+  en: 2246371fe1e6409a
+  zh: 8280db4e6751b298
+/autolecture-dsh-chatgpt:
+  en: b87f749233bf8d0c
+  zh: 3f2e1bcb16056574
+/autolecture-dsh-chatgpt/summary:
+  en: dac0d2f44e0aded4
+  zh: c1854cdbdf2be77b
+/autolecture-dsh-chatgpt/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/autolecture-dsh-chatgpt/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/autolecture-dsh-chatgpt/use-this-package/turn-on:
+  en: f01783abdda90fd8
+  zh: a1835e77fda86ab5
+/autolecture-dsh-chatgpt/use-this-package/sign-in-and-sign-out:
+  en: ded8f20a8f7a5d19
+  zh: eb6ccd17ef6e4cc9
+/autolecture-dsh-chatgpt/use-this-package/use-openai-models:
+  en: 89d565367e029acd
+  zh: f929ede3ae14c0eb
+/autolecture-dsh-chatgpt/use-this-package/turn-off:
+  en: c2f6e5c14eb46b2b
+  zh: b58c4a14dd9f6749
+/autolecture-dsh-chatgpt/understand-the-implementation:
+  en: 79ec512be0c6addc
+  zh: 87c79c35149873c6
+/autolecture-dsh-chatgpt/further-exploration:
+  en: 51ee66ea009b7c05
+  zh: ff8fc7bae882befb
+/autolecture-dsh-chatgpt/model-experience:
+  en: 60c83bcb39249c10
+  zh: 4aa01d5e25689c47
+/autolecture-dsh-chatgpt/model-experience/kv-cache-effect:
+  en: 667d537d9ae6f12e
+  zh: 14e73049d3e3abd8
+/autolecture-dsh-chatgpt/known-limitations-and-deferred-work:
+  en: a4126d4e15dbc915
+  zh: 6ddc4fc64750d195
+/autolecture-dsh-chatgpt/known-limitations-and-deferred-work/dev-note:
+  en: fa86106899a48cdd
+  zh: 7332d400eab2b84e

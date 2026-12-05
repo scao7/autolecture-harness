@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ChatGPT",
+    "description": "在对话中通过你的 ChatGPT 套餐使用 OpenAI 模型：在本插件的详情页登录，然后选择 OpenAI 模型。用量计入该套餐，登录时会向 OpenAI 发送本安装的一个标识符。"
+  }
+}
