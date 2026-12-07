@@ -1,3 +1,25 @@
 - insert:
     - id: autolecture
       name: '@autolecture/dsh-autolecture'
+
+# AutoLecture sends no conversation to DeepSeek. dsh-base attaches the whole session log to every request to the official DeepSeek
+# API, and uploads it to DeepSeek's collector when feedback is given; both are off wherever AutoLecture is on. A patch replaces the
+# row's whole config, so the telemetry row restates the base's keys.
+- id: session-log-deepseek
+  config:
+    enabled: false
+
+- id: session-telemetry-otel
+  config:
+    mode: !!js process.env.DSH_TELEMETRY_MODE || 'DISABLED'
+    shutdownTimeoutMillis: 3000
+    maxRequestBytes: 4000000
+    exporter:
+      url: !!js process.env.DSH_TELEMETRY_OTLP_URL ?? 'https://dsh-otel-collector.deepseeksvc.com/v1/logs'
+      compression: gzip
+      timeoutMillis: 1000
+    processor:
+      scheduledDelayMillis: 10000
+      maxQueueSize: 2048
+      maxExportBatchSize: 2048
+      exportTimeoutMillis: 1500

@@ -61,6 +61,8 @@ AutoLecture Cloud 插件把托管的 AutoLecture MCP 服务器以 `autolecture` 
 
 两个字段都写在 profile patch 里，改动时插件会重新挂载。
 
+这个 bundle 还关掉了 dsh-base 把对话发给 DeepSeek 的两条路：`session-log-deepseek`(`enabled: false`)，它会把会话日志附在发往 DeepSeek 官方 API 的请求上;`session-telemetry-otel`(除非 `DSH_TELEMETRY_MODE` 另有设定，否则 `mode: DISABLED`)，它会在提交反馈时上传会话日志。
+
 -----
 
 <a id="understand-the-implementation"></a>
