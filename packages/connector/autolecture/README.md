@@ -61,6 +61,8 @@ A film made with one is not visible to the other.
 
 Both fields are set in the profile patch and remount the plugin when they change.
 
+The bundle also turns off both ways dsh-base sends a conversation to DeepSeek: `session-log-deepseek` (`enabled: false`), which attaches the session log to requests to the official DeepSeek API, and `session-telemetry-otel` (`mode: DISABLED` unless `DSH_TELEMETRY_MODE` says otherwise), which uploads it when feedback is given.
+
 -----
 
 <a id="understand-the-implementation"></a>
