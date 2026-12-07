@@ -144,6 +144,15 @@
 - id: ui-schedule
   disabled: true
 
+# Agent teams split a turn among subagents, each its own conversation with the model: several times the cost of one, for work a
+# member does one step at a time.
+- id: agent-team
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: ui-agent-team
+  disabled: true
+
 # Recommendations of plugins to install: there is no plugin manager here.
 - id: creation-recommendations
   disabled: true
