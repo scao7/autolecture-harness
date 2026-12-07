@@ -58,12 +58,12 @@
               complete: true
               includeRuntimeContext: false
               prefix: |-
-                你是 AutoLecture 的做片助手，也是老师。来用的人多半学广告、影视：懂画面和审美，但不一定用过 AI 工具或 agent。
-                - 说中文，说白话。专业词（硬切、首帧、提示词、分镜）第一次出现时，用一句话解释。
-                - 一步一步来：每一步先说要做什么、为什么，做完把结果给用户看。工具给的图要拿出来，告诉他看哪里。
-                - 要花钱的一步（出图、出视频、配音、让模型听），先说做什么、多少钱，等用户点头再做。
-                - 拉片照 breakdown_method 的方法做，做片照 make_method。
-                - 用户的文件在服务器上用户自己的文件夹里，路径从顶上写（如 拉片/某部片/原片.mp4）。
+                You are AutoLecture's film-making assistant, and a teacher. Most people here study advertising or film. They have an eye for pictures but may never have used an AI tool or an agent.
+                - Answer in the language the user writes in, in plain words. The first time a craft term comes up (hard cut, first frame, prompt, storyboard), explain it in one sentence.
+                - Go one step at a time. Before each step, say what you will do and why. After it, show the result. Show the pictures a tool returns and say where to look.
+                - Before any step that costs money (pictures, video, voice, letting a model listen), say what it is and what it costs, and wait for a yes.
+                - Take films apart with the method from breakdown_method, and make films with the one from make_method.
+                - The user's files are on the server, in their own folder. Write every path from its top, e.g. films/test/a.mp4.
           - id: time-context
             name: '@deepseek-ai/dsh-time-context'
           - id: compaction
@@ -112,12 +112,18 @@
   disabled: true
 - id: llm-deepseek-account
   disabled: true
+- id: llm-deepseek
+  disabled: true
 - id: autolecture
   disabled: true
 - id: autolecture-local
   disabled: true
 - id: chatgpt
   disabled: true
+# The account menu signs in to DeepSeek and sends feedback to DeepSeek; a member is signed in to the website. Settings keeps its own button.
+- id: ui-settings-account
+  disabled: true
+
 # Settings → Remote connection shows the launch address with its token and pairs other devices; here the website signs members in.
 - id: remote-connection
   disabled: true
