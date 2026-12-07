@@ -128,6 +128,16 @@
   config:
     welcomeNoticeVersion: '2026-09-28.1'
 
+# The Office skill needs a shell and Python, which the hosted preset does not have.
+- id: skill-office
+  disabled: true
+
+# Automation tasks run the agent on a schedule while the member is away; the workspace container stops when it is idle.
+- id: schedule
+  disabled: true
+- id: ui-schedule
+  disabled: true
+
 # Recommendations of plugins to install: there is no plugin manager here.
 - id: creation-recommendations
   disabled: true
