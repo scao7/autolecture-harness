@@ -112,8 +112,6 @@
   disabled: true
 - id: llm-deepseek-account
   disabled: true
-- id: llm-deepseek
-  disabled: true
 - id: autolecture
   disabled: true
 - id: autolecture-local
