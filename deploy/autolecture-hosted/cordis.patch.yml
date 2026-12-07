@@ -1,0 +1,139 @@
+# AutoLecture Harness hosted for a member of autolecture.ai, in the member's own workspace container beside al-mcp:
+#   dsh --profile web --patch deploy/autolecture-hosted/cordis.patch.yml --no-open --port <port>
+# Given with `--patch`, it is applied after the profile, so nothing the member saves in Settings can undo it. It only uses the seams
+# dsh already has. The container's environment supplies:
+#   AL_LLM_URL    the website's Claude proxy (it holds the real key and meters each member)
+#   AL_LLM_TOKEN  this member's token for that proxy
+#   AL_MCP_URL    al-mcp in the same container, e.g. http://127.0.0.1:8000/mcp
+#   AL_MCP_TOKEN  its bearer token
+#   AL_AGENT_HOME a folder of the container for the agent's own working folder, outside the member's folder
+
+# Claude through the website's proxy, and the default model.
+- insert:
+    - id: llm-pi-ai-autolecture
+      name: '@deepseek-ai/dsh-llm-pi-ai/provider'
+      config:
+        provider: autolecture
+        displayName: AutoLecture Claude
+        api: anthropic-messages
+        apiKeyEnv: AL_LLM_TOKEN
+        baseURL: !!js process.env.AL_LLM_URL
+        defaultInput: [text, image]
+        models:
+          - id: claude-sonnet-5-5
+          - id: claude-opus-5-5
+
+- id: agent-default-model
+  config:
+    provider: autolecture
+    model: claude-sonnet-5-5
+
+# The member's films: al-mcp in the same container, without OAuth.
+- insert:
+    - id: mcp-server-autolecture
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: autolecture
+        transport: streamable-http
+        url: '${credential:AL_MCP_URL}'
+        headers:
+          Authorization: 'Bearer ${credential:AL_MCP_TOKEN}'
+
+# The agent's working folder. It changes the films only through al-mcp's tools, so it stays out of the member's folder.
+- id: workspace-controller
+  config:
+    documentsDirectory: !!js process.env.AL_AGENT_HOME
+
+# One preset: no shell, no file writes, no web, no plugins. The films are changed only through al-mcp's tools.
+- insert:
+    - id: preset-autolecture
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: autolecture
+        order: 0
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              complete: true
+              includeRuntimeContext: false
+              prefix: |-
+                你是 AutoLecture 的做片助手，也是老师。来用的人多半学广告、影视：懂画面和审美，但不一定用过 AI 工具或 agent。
+                - 说中文，说白话。专业词（硬切、首帧、提示词、分镜）第一次出现时，用一句话解释。
+                - 一步一步来：每一步先说要做什么、为什么，做完把结果给他看。工具给的图要拿出来，告诉他看哪里。
+                - 要花钱的一步（出图、出视频、配音、让模型听），先说做什么、多少钱，等他点头再做。
+                - 拉片照 breakdown_method 的方法做，做片照 make_method。
+                - 他的文件在服务器上他自己的文件夹里，路径从顶上写（如 拉片/某部片/原片.mp4）。
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+
+- id: agent-preset-registry
+  config:
+    default: autolecture
+
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-minimal
+  disabled: true
+- id: preset-cordis
+  disabled: true
+
+# What a hosted member must not have: a terminal, the plugin manager, the DeepSeek account, the connectors meant for a member's own
+# computer (OAuth to the website, al-mcp started here), the ChatGPT sign-in.
+- id: terminal-controller
+  disabled: true
+- id: ui-sidebar-terminal
+  disabled: true
+- id: ui-plugin-manager
+  disabled: true
+- id: plugin-manager
+  disabled: true
+- id: tool-plugin-manager
+  disabled: true
+- id: deepseek-account
+  disabled: true
+- id: llm-deepseek-account
+  disabled: true
+- id: autolecture
+  disabled: true
+- id: autolecture-local
+  disabled: true
+- id: chatgpt
+  disabled: true
+# Settings → Remote connection shows the launch address with its token and pairs other devices; here the website signs members in.
+- id: remote-connection
+  disabled: true
+
+# The first-run notice tells a member to connect AutoLecture Cloud in Plugins and pick a model, which a hosted member never does: it is
+# marked as read (the version in ui-settings-models/src/onboarding-copy.ts). The agent introduces itself instead.
+- id: ui-settings-general
+  config:
+    welcomeNoticeVersion: '2026-09-28.1'
+
+# Recommendations of plugins to install: there is no plugin manager here.
+- id: creation-recommendations
+  disabled: true
+- id: client-ui-creation-recommendations
+  disabled: true
+- id: plugin-recommendations
+  disabled: true
+- id: client-ui-plugin-recommendations
+  disabled: true
