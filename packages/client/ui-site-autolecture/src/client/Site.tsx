@@ -1,5 +1,5 @@
-/** The website's pages inside the Harness: the sidebar's icons, the page that shows one, and the member's own account row. */
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+/** The sidebar's icons for the website's pages, and the member's own account row. */
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ICON_REGULAR_STROKE, IconFolderOpenOutlineRegular, IconLinkOutlineRegular, IconSettingsOutlineRegular, IconUserOutlineRegular,
   IconUsersOutlineRegular, Menu,
@@ -25,20 +25,6 @@ export function CommunityIcon({ size }: PropsRuntime<'sidebar.panellist'>): Reac
  */
 export function WorksIcon({ size }: PropsRuntime<'sidebar.panellist'>): ReactNode {
   return <IconFolderOpenOutlineRegular size={size} />
-}
-
-const FRAME: CSSProperties = { display: 'block', width: '100%', height: '100%', border: 0, background: 'transparent' }
-
-/**
- * One of the website's pages filling the main column. The website shows a page without its own top bar when it is framed.
- * @param src - the page's address.
- * @param title - its accessible name.
- * @returns the page.
- */
-export function websitePage(src: string, title: () => string): () => ReactNode {
-  return function WebsitePage(): ReactNode {
-    return <iframe src={src} title={title()} style={FRAME} allow="fullscreen; clipboard-write" />
-  }
 }
 
 /** Words of the account row and its menu. */

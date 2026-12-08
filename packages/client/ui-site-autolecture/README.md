@@ -4,6 +4,6 @@ English | [中文](README.zh.md)
 
 autolecture.ai around a hosted AutoLecture Harness. Loaded only by `deploy/autolecture-hosted/cordis.patch.yml`, it puts the website beside the Harness a member opens at `<front>/me/agent/`:
 
-- **Community** and **My works** in the sidebar's panel list, each shown in the main column as the website's own page (the website drops its top bar when it is framed). The site's address is the `site` setting; the hosted patch sets it from `AL_SITE_URL`.
+- **Community** and **My works** in the sidebar's panel list, each one of the Harness's own pages, on the frame of its Plugins and Scheduled pages. Community reads the website's works as data (`<site>/community.json`) and plays a film in place; the website's page for a work opens in a new tab. My works reads the member's works from the front door (`/me/works.json`: each work's room and what it cost); a work's own page, and managing them, open in a new tab. The site's address is the `site` setting; the hosted patch sets it from `AL_SITE_URL`.
 - The member's own row where the sidebar keeps its account launcher: their picture and name (`/me/who`), and a menu with Settings, their account on the website, their own DeepSeek account (the stock DeepSeek sign-in step, or a key instead), and sign-out. It shadows the DeepSeek account launcher (priority -1), so the corner stays their AutoLecture account when that plugin is on too.
 - The first message: the website's home page sends `?q=`, which is sent as the first message of a new conversation in the member's workspace.
