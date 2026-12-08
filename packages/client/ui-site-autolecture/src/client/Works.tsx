@@ -1,18 +1,20 @@
 /**
  * The member's works as one of the Harness's own pages: their folders in their workspace, read from the front door (`/me/works.json`,
- * what the works tab of their account shows), each with the room it takes and what was spent making it. A work's own page (its canvas)
- * opens in a new tab; managing the works (uploading, what was published, more room) stays on the account's works tab, a link away.
+ * what the works tab of their account shows), each with the room it takes and what was spent making it. A work opens in place: the
+ * front door's work page for it (its film, what it was made from, its documents, uploads), under the Harness's own way back, dressed in
+ * the Harness's theme (it is on the same address, so its colour tokens are set from the Harness's). Managing the works (more room,
+ * what was published) stays on the account's works tab, a link away.
  */
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   IconChevronRightOutlineRegular, IconFolderOpenOutlineRegular, IconGlobeOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { Heading, Page, Quiet, useJson } from './Page.tsx'
+import { Back, Heading, Page, Quiet, useJson } from './Page.tsx'
 import css from './Works.module.css'
 
 /** Words of the works page. */
 export interface WorksWords {
-  /** the page's title */
+  /** the page's title, and the way back to it from a work */
   works: string
   /** opens the account's works tab */
   manage: string
@@ -49,6 +51,59 @@ export function sizeOf(b: number): string {
   return `${Math.floor(b)} B`
 }
 
+/** The work page's colour tokens (pages/static/project.css), each from the Harness token it takes. */
+const TOKENS: ReadonlyArray<readonly [string, string]> = [
+  ['--bg', '--dsw-alias-bg-base'], ['--panel', '--dsw-alias-bg-layer-1'], ['--track', '--dsw-alias-bg-layer-3'],
+  ['--bar', '--dsw-alias-bg-base'], ['--ink', '--dsw-alias-label-primary'], ['--soft', '--dsw-alias-label-secondary'],
+  ['--mute', '--dsw-alias-label-tertiary'], ['--rule', '--dsw-alias-border-l1'], ['--line', '--dsw-alias-border-l2'],
+  ['--line-strong', '--dsw-alias-border-l3'], ['--tint', '--dsw-alias-interactive-bg-hover'], ['--bad', '--dsw-alias-state-error-primary'],
+  ['--ok', '--dsw-alias-state-success-primary'], ['--accent', '--dsw-alias-label-primary'], ['--accent-ink', '--dsw-alias-bg-base'],
+  ['--accent-line', '--dsw-alias-border-l4'], ['--inverse', '--dsw-alias-label-primary'], ['--inverse-ink', '--dsw-alias-bg-base'],
+]
+
+/**
+ * Dress the work page in the Harness's theme: its colour tokens, its font, light or dark.
+ * @param frame - the work page.
+ * @param from - an element of the Harness under its theme.
+ */
+function dress(frame: HTMLIFrameElement | null, from: Element | null): void {
+  const doc = frame?.contentDocument
+  if (!doc || !from) return
+  const theirs = getComputedStyle(from), ours = doc.documentElement.style
+  for (const [token, source] of TOKENS) {
+    const value = theirs.getPropertyValue(source).trim()
+    if (value) ours.setProperty(token, value)
+  }
+  ours.setProperty('--font', theirs.fontFamily)
+  ours.colorScheme = getComputedStyle(document.documentElement).colorScheme
+  frame.dataset.dressed = ''
+}
+
+/**
+ * One work, in place.
+ * @param props.name - its folder.
+ * @param props.back - the way back, and its label.
+ * @returns the work page under the Harness's own bar.
+ */
+function OpenWork({ name, back }: { name: string; back: [string, () => void] }): ReactNode {
+  const frame = useRef<HTMLIFrameElement>(null), wrap = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // the Harness applies a theme on its root (light or dark) and its body (the colour tokens)
+    const again = (): void => { dress(frame.current, wrap.current) }
+    const watch = new MutationObserver(again)
+    watch.observe(document.documentElement, { attributes: true })
+    watch.observe(document.body, { attributes: true })
+    const system = matchMedia('(prefers-color-scheme: dark)')
+    system.addEventListener('change', again)
+    return () => { watch.disconnect(); system.removeEventListener('change', again) }
+  }, [])
+  return <div ref={wrap} className={css.open}>
+    <div className={css.openHead}><Back label={back[0]} onClick={back[1]} /></div>
+    <iframe ref={frame} className={css.frame} title={name} src={`/me/c/${name.split('/').map(encodeURIComponent).join('/')}/`}
+      onLoad={() => { dress(frame.current, wrap.current) }} />
+  </div>
+}
+
 /**
  * The works page for the main column.
  * @param words - the page's words, read at each render.
@@ -58,6 +113,20 @@ export function worksPage(words: () => WorksWords): () => ReactNode {
   return function WorksPage(): ReactNode {
     const w = words()
     const [got, retry] = useJson<Works>('/me/works.json')
+    const [open, setOpen] = useState<string>()
+    useEffect(() => {
+      // the work page says so when the member deleted the whole work there
+      const gone = (e: MessageEvent<unknown>): void => {
+        const data = e.data as { al?: unknown } | null
+        if (e.origin !== location.origin || data?.al !== 'work-gone') return
+        setOpen(undefined)
+        retry()
+      }
+      addEventListener('message', gone)
+      return () => { removeEventListener('message', gone) }
+    }, [retry])
+    if (open !== undefined) return <OpenWork name={open} back={[w.works, () => { setOpen(undefined); retry() }]} />
+
     const all = got.state === 'read' ? got.value : undefined
     let body: ReactNode
     if (got.state === 'loading') body = <Quiet text={w.loading} />
@@ -73,14 +142,14 @@ export function worksPage(words: () => WorksWords): () => ReactNode {
         </div>}
         <ul className={css.rows}>
           {all.works.map(x => <li key={x.name}>
-            <a className={css.row} href={`/me/c/${x.name.split('/').map(encodeURIComponent).join('/')}/`} target="_blank" rel="noopener">
+            <button type="button" className={css.row} onClick={() => { setOpen(x.name) }}>
               <span className={css.icon}><IconFolderOpenOutlineRegular size={18} /></span>
               <span className={css.text}>
                 <span className={css.name}>{x.name}</span>
                 <span className={css.meta}>{[x.usd > 0 && `${w.cost} $${x.usd.toFixed(2)}`, sizeOf(x.bytes)].filter(Boolean).join(' · ')}</span>
               </span>
               <span className={css.go}><IconChevronRightOutlineRegular size={14} /></span>
-            </a>
+            </button>
           </li>)}
         </ul>
       </>

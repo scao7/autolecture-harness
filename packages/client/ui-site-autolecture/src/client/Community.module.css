@@ -1,16 +1,5 @@
 /* The community page: its works on a grid, and one work with its film. The frame is Page.module.css. */
 
-.back {
-  margin-left: -10px;
-  padding: 0 10px 0 6px;
-  color: var(--dsw-alias-label-secondary);
-}
-
-.back:hover {
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-interactive-bg-hover);
-}
-
 .meta {
   margin: 0;
   font-size: 12px;

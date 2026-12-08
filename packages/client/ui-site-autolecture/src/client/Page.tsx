@@ -1,6 +1,6 @@
 /** What the website's pages in the Harness share: the frame of the Harness's own first-level pages, and data read from the website. */
-import { useEffect, useState, type ReactNode, type Ref } from 'react'
-import { Button, IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useCallback, useEffect, useState, type ReactNode, type Ref } from 'react'
+import { Button, IconChevronLeftOutlineRegular, IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import css from './Page.module.css'
 
 /**
@@ -49,7 +49,7 @@ export function useJson<T>(url: string): [Read<T>, () => void] {
       .then((value) => { if (live) setGot({ state: 'read', value }) }, () => { if (live) setGot({ state: 'failed' }) })
     return () => { live = false }
   }, [url, tries])
-  return [got, () => { setTries(n => n + 1) }]
+  return [got, useCallback(() => { setTries(n => n + 1) }, [])]
 }
 
 /**
@@ -64,4 +64,14 @@ export function Quiet({ text, retry }: { text: string; retry?: [string, () => vo
     <p className={css.muted}>{text}</p>
     <Button size="sm" variant="outline" icon={<IconRefreshOutlineRegular size={14} />} onClick={retry[1]}>{retry[0]}</Button>
   </div>
+}
+
+/**
+ * The way back to a page's list, in its title row.
+ * @param props.label - the list's name.
+ * @param props.onClick - goes back.
+ * @returns the button.
+ */
+export function Back({ label, onClick }: { label: string; onClick: () => void }): ReactNode {
+  return <Button size="sm" className={css.back} icon={<IconChevronLeftOutlineRegular size={14} />} onClick={onClick}>{label}</Button>
 }

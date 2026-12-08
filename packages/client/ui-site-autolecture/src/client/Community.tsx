@@ -4,9 +4,9 @@
  * playing from the website; the website's own page for it, with its files and the works based on it, opens in a new tab.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button, IconChevronLeftOutlineRegular, IconGlobeOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconGlobeOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import css from './Community.module.css'
-import { Heading, Page, Quiet, useJson } from './Page.tsx'
+import { Back, Heading, Page, Quiet, useJson } from './Page.tsx'
 
 /** Words of the community page. */
 export interface CommunityWords {
@@ -76,11 +76,7 @@ export function communityPage(site: string, words: () => CommunityWords): () => 
     if (shown !== undefined) {
       const facts = [shown.cost && `${w.cost} ${shown.cost}`, shown.made && `${w.made} ${shown.made}`, by(shown)].filter(Boolean).join(' · ')
       body = <>
-        <Heading>
-          <Button size="sm" className={css.back} icon={<IconChevronLeftOutlineRegular size={14} />} onClick={() => { setOpen(undefined) }}>
-            {w.community}
-          </Button>
-        </Heading>
+        <Heading><Back label={w.community} onClick={() => { setOpen(undefined) }} /></Heading>
         <article className={css.work} data-shape={shown.kind}>
           <div className={css.player}>
             <video key={shown.id} src={site + shown.film} poster={site + shown.poster} controls playsInline preload="metadata"

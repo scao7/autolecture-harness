@@ -62,6 +62,17 @@
   font-weight: 500;
 }
 
+.back {
+  margin-left: -10px;
+  padding: 0 10px 0 6px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.back:hover {
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
 .muted {
   margin: 0;
   font-size: 13px;
