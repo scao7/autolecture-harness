@@ -172,7 +172,15 @@
 - id: ui-agent-team
   disabled: true
 
-# Recommendations of plugins to install: there is no plugin manager here.
+# Plugins are kept under Settings (its Plugins entry opens the Plugins page): no Plugins row in the sidebar, and no More menus, which
+# only browse plugins, draft one, and pin the sidebar's rows.
+- id: ui-plugin-manager
+  config:
+    sidebarEntry: false
+- id: entry-customization
+  disabled: true
+
+# Cards recommending official plugins and personalized pages to create.
 - id: creation-recommendations
   disabled: true
 - id: client-ui-creation-recommendations
