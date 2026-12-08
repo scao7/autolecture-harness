@@ -8,6 +8,8 @@
 #   AL_MCP_TOKEN  its bearer token
 #   AL_AGENT_HOME a folder of the container for the agent's own working folder, outside the member's folder
 #   AL_SITE_URL   the website, e.g. https://autolecture.ai, whose community the sidebar shows
+#   AL_FRONT_URL  the website's front door, e.g. https://mcp.autolecture.ai, where the member's account and works are, when the
+#                 console has an address of its own (agent.autolecture.ai); left out when the front door serves the console itself
 
 # Claude through the website's proxy, and the default model.
 - insert:
@@ -271,3 +273,4 @@
       name: '@autolecture/dsh-client-ui-site'
       config:
         site: !!js process.env.AL_SITE_URL || 'https://autolecture.ai'
+        front: !!js process.env.AL_FRONT_URL || ''

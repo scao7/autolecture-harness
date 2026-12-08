@@ -1,6 +1,6 @@
 {
   "name": "@autolecture/dsh-client-ui-site",
-  "description": "autolecture.ai around a hosted AutoLecture Harness: the community and the member's works in the sidebar, their account at its foot, and the first message from the website's home page",
+  "description": "autolecture.ai around a hosted AutoLecture Harness: the community and the member's works in the sidebar, their account at its foot",
   "version": "0.2.3-alpha.3",
   "private": true,
   "icon": "./icon.svg",

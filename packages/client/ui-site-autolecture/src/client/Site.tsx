@@ -6,6 +6,7 @@ import {
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
+import type { Front } from './front.ts'
 import css from './Site.module.css'
 
 /**
@@ -44,9 +45,10 @@ export interface AccountWords {
  * DeepSeek sign-in, which the stock row offered), or signs them out. Same look as the stock row.
  * @param words - the row's words, read at each render.
  * @param openMine - opens their account.
+ * @param front - the front door, where their name, picture and sign-out are.
  * @returns the launcher.
  */
-export function siteAccount(words: () => AccountWords, openMine: () => void): (props: PropsRuntime<'settings.launcher'>) => ReactNode {
+export function siteAccount(words: () => AccountWords, openMine: () => void, front: Front): (props: PropsRuntime<'settings.launcher'>) => ReactNode {
   return function SiteAccount({ wide, openSettings, settingsShortcut }: PropsRuntime<'settings.launcher'>): ReactNode {
     const w = words()
     const [open, setOpen] = useState(false)
@@ -54,7 +56,7 @@ export function siteAccount(words: () => AccountWords, openMine: () => void): (p
     const trigger = useRef<HTMLButtonElement>(null)
     useEffect(() => {
       let live = true
-      fetch('/me/who', { credentials: 'same-origin' })
+      fetch(front.url('/me/who'), { credentials: front.credentials })
         .then(async r => r.ok ? r.json() as Promise<{ name: string; face: number }> : undefined)
         .then((v) => { if (live && v) setWho(v) }, () => undefined)
       return () => { live = false }
@@ -63,7 +65,7 @@ export function siteAccount(words: () => AccountWords, openMine: () => void): (p
       <Menu open={open} side="top" portal autoFocus className={css.anchor}
         anchor={<button ref={trigger} type="button" className={css.trigger} data-collapsed={!wide} aria-label={w.account}
           aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(v => !v) }}>
-          <span className={css.avatar}><img className={css.image} src={`/me/avatar?v=${who?.face ?? 0}`} alt="" width={24} height={24} /></span>
+          <span className={css.avatar}><img className={css.image} src={front.url(`/me/avatar?v=${who?.face ?? 0}`)} alt="" width={24} height={24} /></span>
           {wide && <span className={css.label}>{who?.name || w.account}</span>}
         </button>}
         items={[
@@ -77,7 +79,7 @@ export function siteAccount(words: () => AccountWords, openMine: () => void): (p
           setOpen(false)
           if (id === 'settings') { trigger.current?.focus(); openSettings() }
           else if (id === 'mine') openMine()
-          else location.assign('/me/logout')
+          else location.assign(front.url('/me/logout'))
         }} />
     </div>
   }

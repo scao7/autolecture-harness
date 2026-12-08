@@ -1,6 +1,7 @@
 /**
  * autolecture.ai around a hosted AutoLecture Harness. The website serves the Harness to a signed-in member at
- * `<front>/me/agent/`; this plugin, loaded only by the hosted patch, puts the website's pages beside it:
+ * `<front>/me/agent/`, or at an address of its own on the same site; this plugin, loaded only by the hosted patch, puts the website's
+ * pages beside it:
  *
  * - the community and the member's works as rows of the sidebar's panel list, each one of the Harness's own pages: the website's works
  *   and the member's, read as data (a work opens in place);
@@ -13,7 +14,8 @@
  *
  * Nothing arrives to be said for the member: they open the console and speak in it (the site sends no words along).
  *
- * The site's address comes from the profile (`site`, the hosted patch sets it from AL_SITE_URL).
+ * The site's address comes from the profile (`site`, the hosted patch sets it from AL_SITE_URL), and so does the front door's when the
+ * console is at an address of its own (`front`, from AL_FRONT_URL): the member's account, works and sign-out are there.
  */
 import type { ReactNode } from 'react'
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
@@ -29,6 +31,7 @@ import { communityPage } from './Community.tsx'
 import { CONNECT, ConnectIcon, connectSection } from './Connect.tsx'
 import { CommunityIcon, WorksIcon, siteAccount } from './Site.tsx'
 import { worksPage } from './Works.tsx'
+import { frontDoor } from './front.ts'
 
 const NS = 'autolecture.site'
 const COMMUNITY = 'autolecture-community' as MainPanelId
@@ -80,6 +83,7 @@ export const inject = ['slots', 'locale', 'layout']
  */
 export function apply(ctx: ClientContext, config: SyncedConfig<SiteConfig>): void {
   const site = (config.site.get() ?? 'https://autolecture.ai').replace(/\/+$/u, '')
+  const front = frontDoor(config.front.get() ?? '')
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja: en, es: en, fr: en, de: en, ru: en, pt: en }), 'ui-site: words')
   const t = ctx.locale.bind(NS)
   const place = accountPlace()
@@ -96,7 +100,7 @@ export function apply(ctx: ClientContext, config: SyncedConfig<SiteConfig>): voi
     [WORKS, 31, 'works', worksPage(() => ({
       works: t('works'), manage: t('manage'), loading: t('loading'), failed: t('worksFailed'), starting: t('starting'), retry: t('retry'),
       empty: t('worksEmpty'), room: t('room'), cost: t('cost'),
-    })), WorksIcon],
+    }), front), WorksIcon],
   ]
   for (const [id, order, key, page, Icon] of pages) {
     ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: id, locale: NS }, page))
@@ -107,9 +111,9 @@ export function apply(ctx: ClientContext, config: SyncedConfig<SiteConfig>): voi
   // priority -1: the member's AutoLecture account keeps the corner when the DeepSeek account plugin is on too (its launcher is 0)
   ctx.slots.inject('settings.launcher', () => ctx.slots.register({ name: 'settings.launcher', priority: -1, locale: NS }, siteAccount(() => ({
     account: t('account'), settings: t('settings'), mine: t('mine'), signOut: t('signOut'),
-  }), () => { openAccount('/me') })))
+  }), () => { openAccount('/me') }, front)))
   // the account opens in place from the account menu; it is not a row of the sidebar
-  ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: ACCOUNT, locale: NS }, accountPage(() => ({ mine: t('mine') }), place)))
+  ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: ACCOUNT, locale: NS }, accountPage(() => ({ mine: t('mine') }), place, front)))
   // a file the composer does not attach goes into a work: the works tab's upload names the work and opens its upload
   ctx.on('conversation/files-elsewhere', () => {
     openAccount('/me?tab=works#upload')

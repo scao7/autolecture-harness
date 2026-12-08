@@ -33,22 +33,23 @@ export type Read<T> = { state: 'loading' } | { state: 'failed' } | { state: 'rea
 /**
  * Read JSON once, and again on `retry`; the front door's own address with the member's cookie (fetch's default).
  * @param url - where.
+ * @param credentials - sent as fetch's own, when given.
  * @returns what was read, and a way to read it again.
  */
-export function useJson<T>(url: string): [Read<T>, () => void] {
+export function useJson<T>(url: string, credentials?: RequestCredentials): [Read<T>, () => void] {
   const [got, setGot] = useState<Read<T>>({ state: 'loading' })
   const [tries, setTries] = useState(0)
   useEffect(() => {
     let live = true
     setGot({ state: 'loading' })
-    fetch(url)
+    fetch(url, credentials === undefined ? undefined : { credentials })
       .then(async (r) => {
         if (!r.ok) throw new Error(`${url}: ${r.status}`)
         return await r.json() as T
       })
       .then((value) => { if (live) setGot({ state: 'read', value }) }, () => { if (live) setGot({ state: 'failed' }) })
     return () => { live = false }
-  }, [url, tries])
+  }, [url, credentials, tries])
   return [got, useCallback(() => { setTries(n => n + 1) }, [])]
 }
 
