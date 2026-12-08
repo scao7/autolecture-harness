@@ -6,6 +6,8 @@
  *   and the member's, read as data (a work opens in place);
  * - a section of Settings on using AutoLecture from one's own agent (the MCP address, and how to connect each agent, from the site);
  * - the member's own row where Harness keeps its account launcher (picture, name; settings, their account in place, sign out);
+ * - files the composer does not attach (with ui-conversation's imagesOnly, anything but a picture): the account's works tab opens in
+ *   place at its upload, where a work is named and the file is put into it, since the agent's tools read only the works;
  * - nothing under the composer: its turn, step, speed and token readings are the machine's, and what a member spends is on their account;
  * - the first message: the home page's box sends `?q=`, and it is sent here as the first message of a new conversation.
  *
@@ -24,7 +26,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SiteConfig } from '../index.ts'
-import { accountPage } from './Account.tsx'
+import { accountPage, accountPlace } from './Account.tsx'
 import { communityPage } from './Community.tsx'
 import { CONNECT, ConnectIcon, connectSection } from './Connect.tsx'
 import { CommunityIcon, WorksIcon, siteAccount } from './Site.tsx'
@@ -102,6 +104,11 @@ export function apply(ctx: ClientContext, config: SyncedConfig<SiteConfig>): voi
   const site = (config.site.get() ?? 'https://autolecture.ai').replace(/\/+$/u, '')
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja: en, es: en, fr: en, de: en, ru: en, pt: en }), 'ui-site: words')
   const t = ctx.locale.bind(NS)
+  const place = accountPlace()
+  const openAccount = (path: string): void => {
+    place.go(path)
+    ctx.layout.selectPanel(ACCOUNT)
+  }
   const community = communityPage(site, () => ({
     community: t('community'), loading: t('loading'), failed: t('failed'), retry: t('retry'), empty: t('empty'), featured: t('featured'),
     onSite: t('onSite'), cost: t('cost'), made: t('made'),
@@ -122,9 +129,14 @@ export function apply(ctx: ClientContext, config: SyncedConfig<SiteConfig>): voi
   // priority -1: the member's AutoLecture account keeps the corner when the DeepSeek account plugin is on too (its launcher is 0)
   ctx.slots.inject('settings.launcher', () => ctx.slots.register({ name: 'settings.launcher', priority: -1, locale: NS }, siteAccount(() => ({
     account: t('account'), settings: t('settings'), mine: t('mine'), signOut: t('signOut'),
-  }), () => { ctx.layout.selectPanel(ACCOUNT) })))
+  }), () => { openAccount('/me') })))
   // the account opens in place from the account menu; it is not a row of the sidebar
-  ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: ACCOUNT, locale: NS }, accountPage(() => ({ mine: t('mine') }))))
+  ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: ACCOUNT, locale: NS }, accountPage(() => ({ mine: t('mine') }), place)))
+  // a file the composer does not attach goes into a work: the works tab's upload names the work and opens its upload
+  ctx.on('conversation/files-elsewhere', () => {
+    openAccount('/me?tab=works#upload')
+    return true
+  })
   // after Agent presets (20): a way out to other agents, read after the Harness's own settings
   ctx.slots.inject('settings.section', () => ctx.slots.register({
     name: 'settings.section', id: CONNECT, order: 30, label: () => t('connect'),

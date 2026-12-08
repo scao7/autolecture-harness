@@ -52,7 +52,7 @@ function sessionFakeFor() {
   } satisfies SessionBehaviorOverrides
 }
 
-async function bench(renderQuote = false) {
+async function bench(renderQuote = false, settings: { imagesOnly?: boolean } = {}) {
   const runtime = await SlotTestRuntime.create()
   const rootUpload = vi.fn(() => Promise.resolve({
     ok: true as const,
@@ -121,7 +121,7 @@ async function bench(renderQuote = false) {
     </SessionProvider>
   ) : null)
 
-  const feature = await runtime.mount({ inject: [...inject], apply }, syncedConfig({ busyEnter: 'queue', maxConcurrentFileUploads: 2 }))
+  const feature = await runtime.mount({ inject: [...inject], apply }, syncedConfig({ busyEnter: 'queue', maxConcurrentFileUploads: 2, ...settings }))
   if (renderQuote) await runtime.mount(messageQuotes)
   runtime.renderRoot()
   const entryOf = (key: 'main.conversation' | 'conversation.session' | 'conversation.session.header' | 'conversation.composer.bar') =>
@@ -571,6 +571,26 @@ describe('Conversation inject API', () => {
     })
     b.composerApi(ROOT).stop!()
     await vi.waitFor(() => { expect(b.sessionFake.cancel).toHaveBeenCalledOnce() })
+    await b.runtime.dispose()
+  })
+
+  it('under imagesOnly attaches the images of a batch and offers the other files to files-elsewhere', async () => {
+    const b = await bench(false, { imagesOnly: true })
+    const offered: Array<readonly File[]> = []
+    const leave = b.runtime.ctx.on('conversation/files-elsewhere', (files) => {
+      offered.push(files)
+      return true
+    })
+    const film = new File([Uint8Array.of(1)], 'reference.mp4', { type: 'video/mp4' })
+    const shot = new File([Uint8Array.of(1)], 'shot.png', { type: 'image/png' })
+    const folder = new File([], 'takes')
+    expect(b.composerApi(ROOT).addFiles?.([film, shot, folder], new Set([folder]))).toBeNull()
+    expect(offered).toEqual([[film, folder]])
+    expect(b.inputApi(ROOT).state.getSnapshot().attachmentIds).toHaveLength(1)
+
+    leave()
+    expect(b.composerApi(ROOT).addFiles?.([film])).toBe('仅支持 PNG、JPG、WebP、GIF 格式的图片')
+    expect(b.inputApi(ROOT).state.getSnapshot().attachmentIds).toHaveLength(1)
     await b.runtime.dispose()
   })
 

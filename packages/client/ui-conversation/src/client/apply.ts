@@ -348,6 +348,10 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
     getSnapshot: () => config.plain.get(),
     subscribe: listener => config.plain.subscribe(listener),
   }
+  const imagesOnly: ObservableSnapshot<boolean | undefined> = {
+    getSnapshot: () => config.imagesOnly.get(),
+    subscribe: listener => config.imagesOnly.subscribe(listener),
+  }
   const registerConversationContent = () => slots.registerFactory({
     name: 'conversation.content',
     scope: 'session-maybe',
@@ -371,6 +375,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
       hooks: {
         composerBlock: sessionId === undefined ? ABSENT_BLOCK : composerBlocks.storeFor(sessionId),
         plain,
+        imagesOnly,
       },
       moveDraft: (nextId) => {
         if (sessionId !== undefined && nextId !== sessionId) {
@@ -512,11 +517,20 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
       return {
         registerFileIntake: fileIntake,
         keyboard: shell,
-        addFiles: (files, directories = new Set()) => {
+        addFiles: (picked, directories = new Set()) => {
           if (sessions.binding(sessionId) === undefined) return t('file.sessionUnavailable')
           const { phase } = shell.snapshot
           if (phase === 'adjudicating' || phase === 'submitting' || phase === 'sending') {
             return t('attachment.dropBlocked')
+          }
+          let files = picked
+          if (config.imagesOnly.get() === true) {
+            const declined = picked.filter(file => directories.has(file) || !isImageMediaType(file.type))
+            if (declined.length > 0) {
+              if (ctx.bail(ctx, 'conversation/files-elsewhere', declined) !== true) return t('image.unsupportedType')
+              files = picked.filter(file => !declined.includes(file))
+              if (files.length === 0) return null
+            }
           }
           const uploads: File[] = []
           const references: ReferenceInsert[] = []

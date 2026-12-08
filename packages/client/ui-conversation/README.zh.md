@@ -142,6 +142,8 @@ View 在自己的某个元素上标记 `data-conversation-overscroll="none"` 可
 
 成员是来做东西、不是来配置 agent 的部署，设置插件的 `plain`（Host 条目 Config 里的 volatile 字段，默认关）。这时空白 Session 的 Hero 没有预览徽标，Session 已有 Workspace 时也没有 Workspace chip；还要选 Workspace 时 chip 仍在，因为那是选的途径。composer 的占位提示不再提 / 和 @，也没有上下文用量表，因为压缩会让对话自己继续下去。
 
+除了图片，其余文件都放在 agent 的工具读得到的地方的部署，设置插件的 `imagesOnly`（Host 条目 Config 里的 volatile 字段，默认关）。这时 composer 的文件选择器只给 PNG、JPEG、WebP、GIF，选择、拖入或粘贴的其他文件和文件夹不附上：composer 把它们交给 bail 事件 `conversation/files-elsewhere`，接手的监听者告诉成员这类文件放哪，并返回 true。同一批里的图片照常附上。没有监听者接手时，composer 以不支持的图片格式提示拒绝。
+
 窄屏浏览器设置中，繁忙时 Enter 偏好的标签与控件间距缩小；Windows 和 macOS 桌面窗口保留标准间距。
 
 普通 Enter 使用已配置的投递模式，严格的 Ctrl+Enter 或 Cmd+Enter 使用互补模式，Shift+Enter 插入换行。带 Alt、AltGraph、同时带 Ctrl 与 Cmd，或 Shift 与 Ctrl/Cmd 的 Enter 保持草稿和指令菜单不变，并将 DOM 事件留给应用快捷键。Conversation 插件注册发送、换行、互补投递、命令菜单和引用菜单的固定条目，并在卸载前保留这些键位。

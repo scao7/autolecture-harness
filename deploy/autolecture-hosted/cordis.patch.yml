@@ -198,6 +198,8 @@
 #   chose, and there is none to add;
 # - the composer has no access-mode chip (the preset holds no shell or file tools; the sandbox and approval rows keep their
 #   defaults) and no model picker (the default model above); the + menu has only 文件;
+# - 文件 attaches pictures only (the model sees them); a video, a sound or any other file goes into a work, where the agent's tools
+#   read it: ui-site-autolecture opens the account's works tab at its upload (ui-conversation imagesOnly);
 # - no Files tab in the right sidebar: it showed the agent's own working folder, with its path on the server and a button that
 #   opens it in a desktop app; their files are their works (My works);
 # - no conversation is sent as feedback or downloaded as a log.
@@ -207,6 +209,7 @@
 - id: ui-conversation
   config:
     plain: true
+    imagesOnly: true
 - id: ui-workspace
   config:
     groupBy: flat

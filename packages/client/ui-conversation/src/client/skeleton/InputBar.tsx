@@ -53,7 +53,7 @@ export const InputBar = memo(function InputBar({
   useAccess, useMobile, useDocumentPortal,
   useProjection, sessionId, variant, occurrence, disabled: inert = false, blocked,
   workspacePickerOpen = false, onRequestWorkspace,
-  placeholder, plain, accessory,
+  placeholder, plain, imagesOnly, accessory,
 }: InputBarProps) {
   const input = useInput(s => s)
   const notice = useNotices(s => s)
@@ -526,7 +526,7 @@ export const InputBar = memo(function InputBar({
               ref={fileInputRef}
               type="file"
               multiple
-              accept={continuable ? IMAGE_MEDIA_TYPES.join(',') : undefined}
+              accept={continuable || imagesOnly === true ? IMAGE_MEDIA_TYPES.join(',') : undefined}
               disabled={!canAcceptDrop}
               hidden
               onChange={onPickFiles}

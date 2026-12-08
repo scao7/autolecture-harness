@@ -14,4 +14,10 @@ export interface ConversationConfig {
    * and @, and the composer has no context meter (compaction keeps the conversation going by itself).
    */
   plain: Volatile<boolean>
+  /**
+   * The composer attaches images only, for a deployment that keeps every other file somewhere the agent's tools read: the file picker
+   * offers PNG, JPEG, WebP, and GIF, and a picked, dropped, or pasted file of another kind, or a folder, is offered to the
+   * `conversation/files-elsewhere` listeners instead of being attached; with no listener taking it, the composer refuses it.
+   */
+  imagesOnly: Volatile<boolean>
 }

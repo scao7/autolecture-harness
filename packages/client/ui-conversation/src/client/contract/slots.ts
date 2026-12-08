@@ -509,6 +509,8 @@ export interface ConversationInjected {
     composerBlock: ObservableSnapshot<ComposerBlock | undefined>
     /** The plugin's plain setting: the conversation without the machinery (undefined reads as no). */
     plain: ObservableSnapshot<boolean | undefined>
+    /** The plugin's imagesOnly setting: the composer attaches images only (undefined reads as no). */
+    imagesOnly: ObservableSnapshot<boolean | undefined>
   }
 }
 
@@ -597,6 +599,8 @@ export interface ComposerBarOwnerProps {
   placeholder?: string
   /** The plugin's plain setting: the usual placeholder does not point at / and @, and there is no context meter. */
   plain?: boolean
+  /** The plugin's imagesOnly setting: the file picker offers the image types only. */
+  imagesOnly?: boolean
   /** Optional content rendered above the composer surface. */
   accessory?: ReactNode
 }

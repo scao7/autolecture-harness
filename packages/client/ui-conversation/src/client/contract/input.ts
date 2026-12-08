@@ -163,6 +163,13 @@ declare module '@deepseek-ai/cordis' {
      * @mode bail
      */
     'slash/input-insert-text'(request: InsertTextRequest): true | undefined
+    /**
+     * Take files the composer does not attach under its imagesOnly setting: non-image files and folders a member picked, dropped, or
+     * pasted. A listener that takes them shows the member where such files go and returns true; with none, the composer refuses them.
+     * @param files - the declined files in source order.
+     * @mode bail
+     */
+    'conversation/files-elsewhere'(files: readonly File[]): true | undefined
   }
 }
 

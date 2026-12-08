@@ -22,7 +22,7 @@ function NoConversationWidthControls() {
 export function ConversationContent(props: ConversationContentProps) {
   const {
     sessionId, phase, hero, useSession, useSessions, useSessionStatus,
-    useWorkspaces, useInput, useComposerBlock, usePlain, renderSlot, renderSlotChain,
+    useWorkspaces, useInput, useComposerBlock, usePlain, useImagesOnly, renderSlot, renderSlotChain,
     moveDraft, t, useFactorySlot,
   } = props
   const session = useSession(snapshot => snapshot)
@@ -38,6 +38,7 @@ export function ConversationContent(props: ConversationContentProps) {
   // send; its reason is already localized by whoever raised it.
   const composerBlock = useComposerBlock(block => block)
   const plain = usePlain(on => on) === true
+  const imagesOnly = useImagesOnly(on => on) === true
 
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pendingWorkspaceId, setPendingWorkspaceId] = useState<WorkspaceId | undefined>()
@@ -163,6 +164,7 @@ export function ConversationContent(props: ConversationContentProps) {
     variant: hero ? 'hero' : 'composer',
     occurrence: props.variant,
     plain,
+    imagesOnly,
     ...(inert
       ? {
         disabled: true,
