@@ -5,7 +5,7 @@
  * the Harness's theme (it is on the same address, so its colour tokens are set from the Harness's). Managing the works (more room,
  * what was published) stays on the account's works tab, a link away.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import {
   IconChevronRightOutlineRegular, IconFolderOpenOutlineRegular, IconGlobeOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -62,11 +62,11 @@ const TOKENS: ReadonlyArray<readonly [string, string]> = [
 ]
 
 /**
- * Dress the work page in the Harness's theme: its colour tokens, its font, light or dark.
- * @param frame - the work page.
+ * Dress a front-door page (a work, the account) in the Harness's theme: its colour tokens, its font, light or dark.
+ * @param frame - the page.
  * @param from - an element of the Harness under its theme.
  */
-function dress(frame: HTMLIFrameElement | null, from: Element | null): void {
+export function dress(frame: HTMLIFrameElement | null, from: Element | null): void {
   const doc = frame?.contentDocument
   if (!doc || !from) return
   const theirs = getComputedStyle(from), ours = doc.documentElement.style
@@ -80,13 +80,11 @@ function dress(frame: HTMLIFrameElement | null, from: Element | null): void {
 }
 
 /**
- * One work, in place.
- * @param props.name - its folder.
- * @param props.back - the way back, and its label.
- * @returns the work page under the Harness's own bar.
+ * Keep a framed front-door page in the Harness's theme as it changes.
+ * @param frame - the page.
+ * @param wrap - an element of the Harness under its theme.
  */
-function OpenWork({ name, back }: { name: string; back: [string, () => void] }): ReactNode {
-  const frame = useRef<HTMLIFrameElement>(null), wrap = useRef<HTMLDivElement>(null)
+export function useDressed(frame: RefObject<HTMLIFrameElement | null>, wrap: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     // the Harness applies a theme on its root (light or dark) and its body (the colour tokens)
     const again = (): void => { dress(frame.current, wrap.current) }
@@ -96,7 +94,18 @@ function OpenWork({ name, back }: { name: string; back: [string, () => void] }):
     const system = matchMedia('(prefers-color-scheme: dark)')
     system.addEventListener('change', again)
     return () => { watch.disconnect(); system.removeEventListener('change', again) }
-  }, [])
+  }, [frame, wrap])
+}
+
+/**
+ * One work, in place.
+ * @param props.name - its folder.
+ * @param props.back - the way back, and its label.
+ * @returns the work page under the Harness's own bar.
+ */
+function OpenWork({ name, back }: { name: string; back: [string, () => void] }): ReactNode {
+  const frame = useRef<HTMLIFrameElement>(null), wrap = useRef<HTMLDivElement>(null)
+  useDressed(frame, wrap)
   return <div ref={wrap} className={css.open}>
     <div className={css.openHead}><Back label={back[0]} onClick={back[1]} /></div>
     <iframe ref={frame} className={css.frame} title={name} src={`/me/c/${name.split('/').map(encodeURIComponent).join('/')}/`}

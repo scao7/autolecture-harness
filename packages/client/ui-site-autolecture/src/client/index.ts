@@ -5,7 +5,7 @@
  * - the community and the member's works as rows of the sidebar's panel list, each one of the Harness's own pages: the website's works
  *   and the member's, read as data (a work opens in place);
  * - a section of Settings on using AutoLecture from one's own agent (the MCP address, and how to connect each agent, from the site);
- * - the member's own row where Harness keeps its account launcher (picture, name; settings, their account, sign out);
+ * - the member's own row where Harness keeps its account launcher (picture, name; settings, their account in place, sign out);
  * - nothing under the composer: its turn, step, speed and token readings are the machine's, and what a member spends is on their account;
  * - the first message: the home page's box sends `?q=`, and it is sent here as the first message of a new conversation.
  *
@@ -24,6 +24,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SiteConfig } from '../index.ts'
+import { accountPage } from './Account.tsx'
 import { communityPage } from './Community.tsx'
 import { CONNECT, ConnectIcon, connectSection } from './Connect.tsx'
 import { CommunityIcon, WorksIcon, siteAccount } from './Site.tsx'
@@ -32,6 +33,7 @@ import { worksPage } from './Works.tsx'
 const NS = 'autolecture.site'
 const COMMUNITY = 'autolecture-community' as MainPanelId
 const WORKS = 'autolecture-works' as MainPanelId
+const ACCOUNT = 'autolecture-account' as MainPanelId
 
 const zh = {
   community: '社区', works: '我的作品', account: '账号', settings: '设置', mine: '我的账号', signOut: '退出登录',
@@ -69,7 +71,7 @@ function Nothing(): ReactNode {
 }
 
 /** Required services: slots and words, and what starting a conversation needs. */
-export const inject = ['slots', 'locale', 'uiWorkspace', 'workspaces', 'sessions']
+export const inject = ['slots', 'locale', 'uiWorkspace', 'workspaces', 'sessions', 'layout']
 
 /**
  * Send the home page's words as the first message of a new conversation in the member's workspace.
@@ -120,7 +122,9 @@ export function apply(ctx: ClientContext, config: SyncedConfig<SiteConfig>): voi
   // priority -1: the member's AutoLecture account keeps the corner when the DeepSeek account plugin is on too (its launcher is 0)
   ctx.slots.inject('settings.launcher', () => ctx.slots.register({ name: 'settings.launcher', priority: -1, locale: NS }, siteAccount(() => ({
     account: t('account'), settings: t('settings'), mine: t('mine'), signOut: t('signOut'),
-  }))))
+  }), () => { ctx.layout.selectPanel(ACCOUNT) })))
+  // the account opens in place from the account menu; it is not a row of the sidebar
+  ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: ACCOUNT, locale: NS }, accountPage(() => ({ mine: t('mine') }))))
   // after Agent presets (20): a way out to other agents, read after the Harness's own settings
   ctx.slots.inject('settings.section', () => ctx.slots.register({
     name: 'settings.section', id: CONNECT, order: 30, label: () => t('connect'),

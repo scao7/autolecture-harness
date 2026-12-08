@@ -40,12 +40,13 @@ export interface AccountWords {
 
 /**
  * The member's own row where Harness keeps its account launcher: their picture and name; its menu opens Harness's settings,
- * their account on the website (works, usage, keys, and for the owner the admin), their own DeepSeek account (the stock DeepSeek
- * sign-in, which the stock row offered), or signs them out. Same look as the stock row.
+ * their account on the website (works, usage, keys, and for the owner the admin) in place, their own DeepSeek account (the stock
+ * DeepSeek sign-in, which the stock row offered), or signs them out. Same look as the stock row.
  * @param words - the row's words, read at each render.
+ * @param openMine - opens their account.
  * @returns the launcher.
  */
-export function siteAccount(words: () => AccountWords): (props: PropsRuntime<'settings.launcher'>) => ReactNode {
+export function siteAccount(words: () => AccountWords, openMine: () => void): (props: PropsRuntime<'settings.launcher'>) => ReactNode {
   return function SiteAccount({ wide, openSettings, settingsShortcut }: PropsRuntime<'settings.launcher'>): ReactNode {
     const w = words()
     const [open, setOpen] = useState(false)
@@ -75,7 +76,8 @@ export function siteAccount(words: () => AccountWords): (props: PropsRuntime<'se
         onSelect={(id) => {
           setOpen(false)
           if (id === 'settings') { trigger.current?.focus(); openSettings() }
-          else location.assign(id === 'mine' ? '/me' : '/me/logout')
+          else if (id === 'mine') openMine()
+          else location.assign('/me/logout')
         }} />
     </div>
   }
