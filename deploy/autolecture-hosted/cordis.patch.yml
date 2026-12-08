@@ -193,16 +193,21 @@
 # What a member sees is about their films, not the machinery:
 # - the brand is autolecture;
 # - the conversation is plain: no preview badge, no Workspace chip, no / and @ hints in the composer, no trajectory tab, no session
-#   panel (it listed the server's paths); ui-site-autolecture leaves the composer's turn and token readings out;
+#   panel (it listed the server's paths); ui-site-autolecture leaves the composer's turn and token readings out, and an answer
+#   shows no token count under it either (ui-chat's compact usage);
 # - past conversations are one list: the agent's working folder is the only Workspace, so grouping by it shows a folder they never
 #   chose, and there is none to add;
 # - the composer has no access-mode chip (the preset holds no shell or file tools; the sandbox and approval rows keep their
-#   defaults) and no model picker (the default model above); the + menu has only 文件;
+#   defaults) and no model picker (the default model above); the + menu and the / menu have only 文件 (the preset loads no
+#   skills, so none are listed);
+# - no @ menu: it pulls another conversation, or a file of the agent's own working folder, into what the model reads;
 # - 文件 attaches pictures only (the model sees them); a video, a sound or any other file goes into a work, where the agent's tools
 #   read it: ui-site-autolecture opens the account's works tab at its upload (ui-conversation imagesOnly);
 # - no Files tab in the right sidebar: it showed the agent's own working folder, with its path on the server and a button that
 #   opens it in a desktop app; their files are their works (My works);
-# - no conversation is sent as feedback or downloaded as a log.
+# - no conversation is sent as feedback or downloaded as a log, and an answer has no thumbs up or down: the form behind them says
+#   the conversation goes with it, and no one reads it here;
+# - no keyboard-shortcut reference (Ctrl+/): it lists workspaces, panes and forks, none of which a member uses.
 - id: ui-brand-autolecture
   config:
     name: autolecture
@@ -234,6 +239,19 @@
 - id: ui-trajectory
   disabled: true
 - id: ui-session-panel
+  disabled: true
+- id: ui-chat
+  config:
+    performanceUsage: compact
+- id: ui-skill
+  disabled: true
+- id: ui-reference
+  disabled: true
+- id: ui-message-feedback
+  disabled: true
+- id: message-feedback
+  disabled: true
+- id: ui-shortcuts
   disabled: true
 
 # Cards recommending official plugins and personalized pages to create.
