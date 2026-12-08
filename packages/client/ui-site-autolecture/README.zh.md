@@ -5,5 +5,6 @@
 网站上托管的 AutoLecture Harness 外面那层 autolecture.ai。只由 `deploy/autolecture-hosted/cordis.patch.yml` 装上，给会员在 `<front>/me/agent/` 打开的 Harness 加上网站：
 
 - 侧栏里的「社区」和「我的作品」，各是 Harness 自己的一页，用它「插件」「定时任务」页的版式。社区从网站读作品数据（`<site>/community.json`），片子就地播放；网站上这部作品的页面在新标签页打开。我的作品从前门读会员的作品（`/me/works.json`：每部占的空间和花费）；作品就在这一页打开（前门的作品页，换成 Harness 的配色，用 Harness 自己的返回）；管理作品在新标签页打开。网站的地址是 `site` 设置，托管补丁从 `AL_SITE_URL` 取。
-- 侧栏放账号入口的那一行换成会员自己的：头像和名字（`/me/who`），菜单里是设置、网站上的账号、会员自己的 DeepSeek 账号（原有的 DeepSeek 登录步骤，或者改填 key）、退出登录。它盖住 DeepSeek 账号的入口（priority -1），那个插件也开着时，角落仍是会员的 AutoLecture 账号。
+- 侧栏放账号入口的那一行换成会员自己的：头像和名字（`/me/who`），菜单里是设置、网站上的账号、退出登录。它盖住 DeepSeek 账号的入口（priority -1），那个插件也开着时，角落仍是会员的 AutoLecture 账号。
+- 设置里的「接入你的 agent」一节：MCP 地址，和怎么接 Claude Code、Codex、Claude 网页 / 桌面，照网站首页的说法（`<site>/connect.json`），每样都能一键复制。
 - 第一句话：网站首页带着 `?q=` 过来，在会员的工作区里新开一个对话发出去。

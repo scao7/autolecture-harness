@@ -3,7 +3,8 @@
  * `<front>/me/agent/`; this plugin, loaded only by the hosted patch, puts the website's pages beside it:
  *
  * - the community and the member's works as rows of the sidebar's panel list, each one of the Harness's own pages: the website's works
- *   and the member's, read as data (each work's own page opens in a new tab);
+ *   and the member's, read as data (a work opens in place);
+ * - a section of Settings on using AutoLecture from one's own agent (the MCP address, and how to connect each agent, from the site);
  * - the member's own row where Harness keeps its account launcher (picture, name; settings, their account, sign out);
  * - the first message: the home page's box sends `?q=`, and it is sent here as the first message of a new conversation.
  *
@@ -23,6 +24,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SiteConfig } from '../index.ts'
 import { communityPage } from './Community.tsx'
+import { CONNECT, ConnectIcon, connectSection } from './Connect.tsx'
 import { CommunityIcon, WorksIcon, siteAccount } from './Site.tsx'
 import { worksPage } from './Works.tsx'
 
@@ -31,17 +33,22 @@ const COMMUNITY = 'autolecture-community' as MainPanelId
 const WORKS = 'autolecture-works' as MainPanelId
 
 const zh = {
-  community: '社区', works: '我的作品', account: '账号', settings: '设置', mine: '我的账号', deepseek: 'DeepSeek 账号', signOut: '退出登录',
+  community: '社区', works: '我的作品', account: '账号', settings: '设置', mine: '我的账号', signOut: '退出登录',
   loading: '正在加载…', failed: '社区没加载出来。', retry: '重试', empty: '还没有作品。', featured: '精选', onSite: '在网站上打开',
   cost: '花费', made: '制作', manage: '管理', worksFailed: '作品没加载出来。', starting: '工作区正在启动，稍等再试。',
   worksEmpty: '还没有作品。在对话里说说你想做的片子，做出来的都在这里。', room: '已用 {used}，共 {room}',
+  connect: '接入你的 agent', copy: '复制', copied: '已复制', address: 'MCP 地址', addToClaude: '添加到 Claude', paste: '把这段话贴进 {name}：',
+  connectIntro: '在你自己的 Claude Code、Codex 或 Claude 网页 / 桌面里也能用 AutoLecture 做片：用这个账号登录，做出来的都在「我的作品」里。',
+  connectFailed: '接入说明没加载出来。',
 }
 const en = {
-  community: 'Community', works: 'My works', account: 'Account', settings: 'Settings', mine: 'My account', deepseek: 'DeepSeek account',
-  signOut: 'Sign out', loading: 'Loading…', failed: 'The community did not load.', retry: 'Retry', empty: 'No works yet.', featured: 'Featured',
+  community: 'Community', works: 'My works', account: 'Account', settings: 'Settings', mine: 'My account', signOut: 'Sign out', loading: 'Loading…', failed: 'The community did not load.', retry: 'Retry', empty: 'No works yet.', featured: 'Featured',
   onSite: 'Open on the website', cost: 'Cost', made: 'Made in', manage: 'Manage', worksFailed: 'Your works did not load.',
   starting: 'Your workspace is starting; try again in a moment.', worksEmpty: 'No works yet. Say what film you want to make, and it will be here.',
   room: '{used} of {room} used',
+  connect: 'Use in your own agent', copy: 'Copy', copied: 'Copied', address: 'MCP address', addToClaude: 'Add to Claude', paste: 'Paste this into {name}:',
+  connectIntro: 'Use AutoLecture from your own Claude Code, Codex, or Claude on the web or desktop: sign in with this account, and what you make is in My works.',
+  connectFailed: 'How to connect did not load.',
 }
 type SiteKey = keyof typeof zh
 
@@ -103,8 +110,16 @@ export function apply(ctx: ClientContext, config: SyncedConfig<SiteConfig>): voi
   }
   // priority -1: the member's AutoLecture account keeps the corner when the DeepSeek account plugin is on too (its launcher is 0)
   ctx.slots.inject('settings.launcher', () => ctx.slots.register({ name: 'settings.launcher', priority: -1, locale: NS }, siteAccount(() => ({
-    account: t('account'), settings: t('settings'), mine: t('mine'), deepseek: t('deepseek'), signOut: t('signOut'),
+    account: t('account'), settings: t('settings'), mine: t('mine'), signOut: t('signOut'),
   }))))
+  // after Agent presets (20): a way out to other agents, read after the Harness's own settings
+  ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section', id: CONNECT, order: 30, label: () => t('connect'),
+  }, connectSection(site, () => ({
+    connect: t('connect'), intro: t('connectIntro'), address: t('address'), copy: t('copy'), copied: t('copied'), paste: t('paste'),
+    addToClaude: t('addToClaude'), loading: t('loading'), failed: t('connectFailed'), retry: t('retry'),
+  }))))
+  ctx.slots.inject('settings.section.icon', () => ctx.slots.register({ name: 'settings.section.icon', id: CONNECT }, ConnectIcon))
 
   const asked = new URLSearchParams(location.search).get('q')?.trim()
   if (!asked) return

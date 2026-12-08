@@ -180,6 +180,17 @@
 - id: entry-customization
   disabled: true
 
+# The agent thinks with the website's Claude only, paid from the member's balance: no Models page to add a provider or a key, no
+# DeepSeek sign-in, and no notices about a DeepSeek account. Whoever brings their own model uses their own agent with AutoLecture's
+# MCP (Settings shows how, ui-site-autolecture). The DeepSeek routes stay on the host, unusable without a key or a sign-in, and the
+# model picker lists only usable models.
+- id: ui-settings-models
+  disabled: true
+- id: ui-settings-account
+  disabled: true
+- id: ui-account-notifications
+  disabled: true
+
 # Cards recommending official plugins and personalized pages to create.
 - id: creation-recommendations
   disabled: true

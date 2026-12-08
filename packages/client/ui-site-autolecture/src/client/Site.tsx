@@ -1,8 +1,7 @@
 /** The sidebar's icons for the website's pages, and the member's own account row. */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  ICON_REGULAR_STROKE, IconFolderOpenOutlineRegular, IconLinkOutlineRegular, IconSettingsOutlineRegular, IconUserOutlineRegular,
-  IconUsersOutlineRegular, Menu,
+  ICON_REGULAR_STROKE, IconFolderOpenOutlineRegular, IconSettingsOutlineRegular, IconUserOutlineRegular, IconUsersOutlineRegular, Menu,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
@@ -35,8 +34,6 @@ export interface AccountWords {
   settings: string
   /** opens the member's account on the website */
   mine: string
-  /** the member's own DeepSeek account (Harness's DeepSeek sign-in, or a key instead) */
-  deepseek: string
   /** signs out of the website */
   signOut: string
 }
@@ -49,7 +46,7 @@ export interface AccountWords {
  * @returns the launcher.
  */
 export function siteAccount(words: () => AccountWords): (props: PropsRuntime<'settings.launcher'>) => ReactNode {
-  return function SiteAccount({ wide, openSettings, openOnboarding, settingsShortcut }: PropsRuntime<'settings.launcher'>): ReactNode {
+  return function SiteAccount({ wide, openSettings, settingsShortcut }: PropsRuntime<'settings.launcher'>): ReactNode {
     const w = words()
     const [open, setOpen] = useState(false)
     const [who, setWho] = useState<{ name: string; face: number }>()
@@ -72,14 +69,12 @@ export function siteAccount(words: () => AccountWords): (props: PropsRuntime<'se
           { id: 'settings', label: w.settings, icon: <IconSettingsOutlineRegular size={14} />,
             ...(settingsShortcut === undefined ? {} : { shortcut: settingsShortcut }) },
           { id: 'mine', label: w.mine, icon: <IconUserOutlineRegular size={14} /> },
-          { id: 'deepseek', label: w.deepseek, icon: <IconLinkOutlineRegular size={14} /> },
           { id: 'signout', label: w.signOut, icon: <SignOutIcon /> },
         ]}
         onClose={() => { setOpen(false) }}
         onSelect={(id) => {
           setOpen(false)
           if (id === 'settings') { trigger.current?.focus(); openSettings() }
-          else if (id === 'deepseek') openOnboarding('deepseek-official')
           else location.assign(id === 'mine' ? '/me' : '/me/logout')
         }} />
     </div>
