@@ -8,7 +8,8 @@
  * - the member's own row where Harness keeps its account launcher (picture, name; settings, their account in place, sign out);
  * - files the composer does not attach (with ui-conversation's imagesOnly, anything but a picture): the account's works tab opens in
  *   place at its upload, where a work is named and the file is put into it, since the agent's tools read only the works;
- * - nothing under the composer: its turn, step, speed and token readings are the machine's, and what a member spends is on their account.
+ * - nothing under the composer: its turn, step, speed and token readings are the machine's, and what a member spends is on their account;
+ * - no right sidebar button in the conversation's header: the panel it opens holds no tool for a member, only an empty start page.
  *
  * Nothing arrives to be said for the member: they open the console and speak in it (the site sends no words along).
  *
@@ -62,7 +63,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 }
 
 /**
- * An empty dock entry.
+ * An empty entry, shadowing another plugin's.
  * @returns nothing.
  */
 function Nothing(): ReactNode {
@@ -126,4 +127,8 @@ export function apply(ctx: ClientContext, config: SyncedConfig<SiteConfig>): voi
   ctx.slots.inject('conversation.composer.dock', function* () {
     for (const id of ['activity', 'usage']) yield ctx.slots.register({ name: 'conversation.composer.dock', id, priority: -1 }, Nothing)
   })
+  // priority -1 shadows the right sidebar's expand button in the conversation's header (ui-sidebar-right): with no files, terminal or
+  // browser here, the panel it opens is an empty start page
+  ctx.slots.inject('conversation.session.header.corner', () =>
+    ctx.slots.register({ name: 'conversation.session.header.corner', priority: -1 }, Nothing))
 }
