@@ -6,6 +6,7 @@
  *   and the member's, read as data (a work opens in place);
  * - a section of Settings on using AutoLecture from one's own agent (the MCP address, and how to connect each agent, from the site);
  * - the member's own row where Harness keeps its account launcher (picture, name; settings, their account, sign out);
+ * - nothing under the composer: its turn, step, speed and token readings are the machine's, and what a member spends is on their account;
  * - the first message: the home page's box sends `?q=`, and it is sent here as the first message of a new conversation.
  *
  * The site's address comes from the profile (`site`, the hosted patch sets it from AL_SITE_URL).
@@ -57,6 +58,14 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
     /** The website's rows and account link. */
     'autolecture.site': SiteKey
   }
+}
+
+/**
+ * An empty dock entry.
+ * @returns nothing.
+ */
+function Nothing(): ReactNode {
+  return null
 }
 
 /** Required services: slots and words, and what starting a conversation needs. */
@@ -120,6 +129,10 @@ export function apply(ctx: ClientContext, config: SyncedConfig<SiteConfig>): voi
     addToClaude: t('addToClaude'), loading: t('loading'), failed: t('connectFailed'), retry: t('retry'),
   }))))
   ctx.slots.inject('settings.section.icon', () => ctx.slots.register({ name: 'settings.section.icon', id: CONNECT }, ConnectIcon))
+  // priority -1 shadows the chat's own pills, one dock entry each (ui-chat: activity, usage)
+  ctx.slots.inject('conversation.composer.dock', function* () {
+    for (const id of ['activity', 'usage']) yield ctx.slots.register({ name: 'conversation.composer.dock', id, priority: -1 }, Nothing)
+  })
 
   const asked = new URLSearchParams(location.search).get('q')?.trim()
   if (!asked) return

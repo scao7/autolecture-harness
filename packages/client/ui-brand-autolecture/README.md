@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This package gives the Web UI its AutoLecture look: the AutoLecture mark and the name "AutoLecture Harness" in the sidebar, and the same mark on the blank home page. The Web composition of this fork loads it in place of [`ui-brand-official`](../ui-brand-official/README.md). It draws pictures and one line of text, takes no configuration, and adds no model requests.
+This package gives the Web UI its AutoLecture look: the AutoLecture mark and the name "AutoLecture Harness" in the sidebar, and the same mark on the blank home page. The Web composition of this fork loads it in place of [`ui-brand-official`](../ui-brand-official/README.md). It draws pictures and one line of text, takes one setting (the name), and adds no model requests.
 
 ## Table of Contents
 
@@ -29,7 +29,7 @@ The Web composition in [`packages/bundle/web-app/cordis.patch.yml`](../../bundle
 
 ### The name
 
-The name beside the sidebar mark is the `brand.localBuild` entry of the shared `common` dictionary in [`dsh-client-locale`](../locale/README.md). The app frame titles the browser window from the same entry unless `DSH_CLIENT_TITLE` is set, so the two say the same in every language.
+The name beside the sidebar mark is the `brand.localBuild` entry of the shared `common` dictionary in [`dsh-client-locale`](../locale/README.md). The app frame titles the browser window from the same entry unless `DSH_CLIENT_TITLE` is set, so the two say the same in every language. A deployment that names itself sets the plugin's `name` (a volatile field of its Config, unset by default): the sidebar shows it in every language and follows a change at once. The window title still comes from the dictionary entry.
 
 ### Replacing the brand
 

@@ -75,11 +75,10 @@
             group: true
             isolate:
               compaction: true
+            # Compaction runs by itself when a conversation grows long; there is no /compact for a member to call.
             config:
               - id: compaction-basic
                 name: '@deepseek-ai/dsh-compaction-basic'
-              - id: command-compact
-                name: '@deepseek-ai/dsh-command-compact'
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo
@@ -93,8 +92,7 @@
     personaPrefix: ''
     includeHarnessIdentity: false
 
-# No conversation goes to DeepSeek: not attached to requests to DeepSeek's API (a member may add their own DeepSeek key in Settings),
-# not uploaded when feedback is given. A patch replaces the row's whole config, so the telemetry row restates dsh-base's keys.
+# No conversation goes to DeepSeek: not attached to requests to DeepSeek's API, not uploaded when feedback is given. A patch replaces the row's whole config, so the telemetry row restates dsh-base's keys.
 - id: session-log-deepseek
   config:
     enabled: false
@@ -190,6 +188,49 @@
 - id: ui-settings-account
   disabled: true
 - id: ui-account-notifications
+  disabled: true
+
+# What a member sees is about their films, not the machinery:
+# - the brand is autolecture;
+# - the conversation is plain: no preview badge, no Workspace chip, no / and @ hints in the composer, no trajectory tab, no session
+#   panel (it listed the server's paths); ui-site-autolecture leaves the composer's turn and token readings out;
+# - past conversations are one list: the agent's working folder is the only Workspace, so grouping by it shows a folder they never
+#   chose, and there is none to add;
+# - the composer has no access-mode chip (the preset holds no shell or file tools; the sandbox and approval rows keep their
+#   defaults) and no model picker (the default model above); the + menu has only 文件;
+# - no Files tab in the right sidebar: it showed the agent's own working folder, with its path on the server and a button that
+#   opens it in a desktop app; their files are their works (My works);
+# - no conversation is sent as feedback or downloaded as a log.
+- id: ui-brand-autolecture
+  config:
+    name: autolecture
+- id: ui-conversation
+  config:
+    plain: true
+- id: ui-workspace
+  config:
+    groupBy: flat
+- id: directory-picker
+  disabled: true
+- id: ui-permission
+  disabled: true
+- id: permission
+  disabled: true
+- id: ui-model-selection
+  disabled: true
+- id: command-feedback
+  disabled: true
+- id: session-log-download
+  disabled: true
+- id: ui-sidebar-files
+  disabled: true
+- id: ui-open-in-app
+  disabled: true
+- id: open-in-app
+  disabled: true
+- id: ui-trajectory
+  disabled: true
+- id: ui-session-panel
   disabled: true
 
 # Cards recommending official plugins and personalized pages to create.

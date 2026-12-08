@@ -1,5 +1,7 @@
 /** The AutoLecture mark (same artwork as autolecture.ai) and name, sized by the slot that hosts them. */
+import { useSyncExternalStore } from 'react'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
+import type { SyncedConfigRef } from '@deepseek-ai/dsh-client-config/types'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 
 /**
@@ -23,10 +25,22 @@ export function AutoLectureMark({ size }: { size: number }) {
 }
 
 /**
- * Render the product name beside the sidebar mark, from the dictionary entry that also titles the window.
- * @param props - the shared dictionary's translator.
- * @returns the product name, AutoLecture Harness.
+ * Render the name beside the sidebar mark: the deployment's own, or the dictionary entry that also titles the window.
+ * @param props - the shared dictionary's translator, and the deployment's name when it sets one.
+ * @returns the name, AutoLecture Harness unless the deployment names it.
  */
-export function AutoLectureName(props: PropsLocale<'common'>) {
-  return <span style={{ fontSize: 17, whiteSpace: 'nowrap' }}>{props.t('brand.localBuild')}</span>
+export function AutoLectureName(props: PropsLocale<'common'> & { name?: string | undefined }) {
+  return <span style={{ fontSize: 17, whiteSpace: 'nowrap' }}>{props.name ?? props.t('brand.localBuild')}</span>
+}
+
+/**
+ * The sidebar name for the brand's setting: the name it sets, followed live, or the product name.
+ * @param setting - the brand's `name` setting.
+ * @returns the slot's component.
+ */
+export function nameOf(setting: SyncedConfigRef<string | undefined>) {
+  return function BrandName(props: PropsLocale<'common'>) {
+    const name = useSyncExternalStore(listener => setting.subscribe(listener), () => setting.get())
+    return <AutoLectureName {...props} name={name} />
+  }
 }

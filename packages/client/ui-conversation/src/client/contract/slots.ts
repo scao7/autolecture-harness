@@ -504,8 +504,12 @@ export interface ConversationInjected {
    * with a submission in flight stays where it is.
    */
   moveDraft: WorkspaceSessionAdopter
-  /** Session-addressed composer block source, or the stable absent source. */
-  hooks: { composerBlock: ObservableSnapshot<ComposerBlock | undefined> }
+  hooks: {
+    /** Session-addressed composer block source, or the stable absent source. */
+    composerBlock: ObservableSnapshot<ComposerBlock | undefined>
+    /** The plugin's plain setting: the conversation without the machinery (undefined reads as no). */
+    plain: ObservableSnapshot<boolean | undefined>
+  }
 }
 
 /** Business callbacks injected into the strict Session body. */
@@ -591,6 +595,8 @@ export interface ComposerBarOwnerProps {
   /** Open the Workspace picker from the inert composer surface. */
   onRequestWorkspace?: () => void
   placeholder?: string
+  /** The plugin's plain setting: the usual placeholder does not point at / and @, and there is no context meter. */
+  plain?: boolean
   /** Optional content rendered above the composer surface. */
   accessory?: ReactNode
 }

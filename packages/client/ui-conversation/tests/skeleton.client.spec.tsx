@@ -146,6 +146,10 @@ function mount(
     nestedSubagent?: boolean
     /** A composer block another plugin raised for this session. */
     composerBlock?: { reason: string }
+    /** The plain setting as the Host sends it. */
+    plain?: boolean
+    /** Session projection values the composer reads, by key. */
+    projections?: Record<string, unknown>
     /** Mutable view ledger used by registration-order regressions. */
     viewTabs?: ViewTab[]
     /** Persisted ids of unpinned View tabs. */
@@ -314,7 +318,7 @@ function mount(
           useSessionRetainInfo={() => undefined}
           useWorkspaces={props.useWorkspaces}
           {...allowAllAccess}
-          useProjection={(() => undefined)}
+          useProjection={(key: string) => options.projections?.[key]}
           useInput={useInput}
           inputActions={inputActions}
           keyboard={wiring}
@@ -382,6 +386,7 @@ function mount(
       ...allowAllAccess,
       useProjection: (() => undefined),
       useComposerBlock: select => select(options.composerBlock),
+      usePlain: select => select(options.plain),
       useInput,
       inputActions,
       renderSlot,
@@ -482,6 +487,31 @@ describe('ConversationRoot resident composer', () => {
     })
 
     expect(dispatchCount()).toBe(before)
+  })
+
+  it('draws a plain Hero when the plain setting is on: no badge, no chip for a set Workspace, no / and @ hints', () => {
+    const b = mount(sessionSnapshotOf({ blank: true }), [{ ...workspace('one'), sessionIds: [SID] }], undefined,
+      { summaryBlank: true, plain: true })
+    expect(b.view.getByText('今天想做什么片？')).toBeTruthy()
+    expect(b.view.queryByText('预览版')).toBeNull()
+    expect(b.view.queryByRole('button', { name: '选择工作区' })).toBeNull()
+    expect(b.view.getByRole('textbox').getAttribute('data-placeholder')).toBe('说说你想做的片子或想学的参考片')
+  })
+
+  it('drops the / and @ hints from the composer of a running conversation when the plain setting is on', () => {
+    const projections = { contextPressure: { pressureTokens: 32_000, contextWindow: 128_000 } }
+    const b = mount(sessionSnapshotOf(), undefined, undefined, { plain: true, projections })
+    expect(b.view.getByRole('textbox').getAttribute('data-placeholder')).toBe('发消息')
+    // the context meter stays out: compaction keeps the conversation going by itself
+    expect(b.view.queryByLabelText('上下文已用 25%')).toBeNull()
+    b.view.unmount()
+    expect(mount(sessionSnapshotOf(), undefined, undefined, { projections }).view.getByLabelText('上下文已用 25%')).toBeTruthy()
+  })
+
+  it('keeps the chip in a plain Hero while there is a Workspace to choose', () => {
+    // The blank Session's Workspace is gone from the list: the chip is the way to choose another.
+    const b = mount(sessionSnapshotOf({ blank: true }), [], undefined, { summaryBlank: true, plain: true })
+    expect(b.view.getByRole('button', { name: '选择工作区' })).toBeTruthy()
   })
 
   it('renders the composer inert with the blocker\u2019s own reason', () => {

@@ -156,6 +156,7 @@ function mount(overrides: Partial<WorkspaceBrowserProps> = {}) {
     createWorkspace: vi.fn(async () => workspace('created', [])),
     useDirectoryFlow: bindSnapshotSelector({ getSnapshot: () => true, subscribe: () => () => {} }),
     useHostInfo: selector => selector({ home: undefined, isLoopback: true }),
+    useFixedGroupBy: selector => selector(undefined),
     renderSlot: renderDirectoryFlowOnly,
     renderFactorySlot: renderMenuButton,
     t,
@@ -195,6 +196,23 @@ describe('WorkspaceBrowser', () => {
         label: '工作区“alpha”的操作', size: 'row', opener: expect.any(String) as string,
       })
     }
+  })
+
+  it('lists Sessions in one list when the Host fixes the grouping, over the member\'s choice, and View options offers no other', () => {
+    const preferences = createWorkspaceViewStore().create()
+    preferences.actions.setGroupBy('workspace')
+    mount({
+      useSessions: hook(sessionState([summary('session-one', 10)])),
+      useWorkspaces: hook(workspaceState([workspace('alpha', ['session-one'])])),
+      useFixedGroupBy: selector => selector('flat'),
+    })
+    expect(screen.getByText('会话')).toBeTruthy()
+    expect(screen.queryByText('工作区')).toBeNull()
+    expect(screen.getByText('session-one')).toBeTruthy()
+    expect(screen.queryByText('alpha')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '视图选项' }))
+    expect(screen.queryByText('分组方式')).toBeNull()
+    expect(screen.getByText('排序方式')).toBeTruthy()
   })
 
   it('binds the list area as the section scroller only while the sidebar is wide', () => {
