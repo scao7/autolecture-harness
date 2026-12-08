@@ -7,9 +7,6 @@
   },
   "references": [
     {
-      "path": "../config"
-    },
-    {
       "path": "../../util/text-search"
     },
     {

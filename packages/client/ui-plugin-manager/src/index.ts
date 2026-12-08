@@ -1,6 +1,6 @@
 /** Host registry-response probing for the plugin installation dialog. */
 
-import type { Context, Volatile } from '@deepseek-ai/cordis'
+import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
@@ -11,7 +11,7 @@ declare module '@deepseek-ai/cordis' {
   }
 }
 
-/** Registry-probe deadline and process-local cache policy, and whether the sidebar lists the Plugins page. */
+/** Registry-probe deadline and process-local cache policy. */
 export interface Config {
   /** Whether the dialog can compare the public npm registries. */
   registryProbeEnabled: boolean
@@ -19,17 +19,14 @@ export interface Config {
   registryProbeTimeoutMs: number
   /** Lifetime of a winning registry or unavailable result. */
   registryProbeCacheTtlMs: number
-  /** Whether the sidebar lists the Plugins page; off, Settings' Plugins entry still opens it. The browser half reads it. */
-  sidebarEntry: Volatile<boolean>
 }
 
 /** Compares public registry responses on the Host; the Client owns the initial selection. */
 export default class PluginRegistryProbe extends TypertRemoteService {
-  static Config = z.object({
+  static Config: z<Partial<Config>, Config> = z.object({
     registryProbeEnabled: z.boolean().default(true),
     registryProbeTimeoutMs: z.natural().min(1).max(MAX_TIMER_DELAY_MS).default(1500),
     registryProbeCacheTtlMs: z.natural().default(300000),
-    sidebarEntry: z.boolean().default(true).volatile(),
   })
 
   private readonly lifetime = new AbortController()

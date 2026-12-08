@@ -10,8 +10,7 @@ import type {} from '@deepseek-ai/dsh-client-product-analytics/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 // Type-only: the ctx.modules Context merge.
 import type {} from '@deepseek-ai/dsh-client-modules/client'
-import type { Context as ClientContext, Volatile } from '@deepseek-ai/cordis'
-import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
 // Type-only: the root `main` keyed slot the page registers into, declared by
 // ui-layout with the panel id brand, and the `sidebar.panellist` list the
 // entry registers into, declared by ui-sidebar.
@@ -95,9 +94,8 @@ export const inject = ['slots', 'locale', 'remote', 'remote.pluginManager', 'rem
  * opens, and keep it current on the Host's change events, while the current
  * Peer may list the installed bundles.
  * @param ctx - the browser plugin context.
- * @param config - the profile row's `sidebarEntry`: off, only Settings' entry leads to the page.
  */
-export function apply(ctx: ClientContext, config: SyncedConfig<{ sidebarEntry: Volatile<boolean> }>): void {
+export function apply(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-plugin-manager: dictionaries')
   const t = ctx.locale.bind(NS)
   installPluginReference(ctx, t)
@@ -185,7 +183,6 @@ export function apply(ctx: ClientContext, config: SyncedConfig<{ sidebarEntry: V
         inject: (): PluginsSettingsLinkInjected => ({ openPlugins: openList }),
       }, PluginsSettingsLink))
     })
-    if (config.sidebarEntry.get() === false) return
     yield ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
       name: 'sidebar.panellist',
       id: PANEL_ID,

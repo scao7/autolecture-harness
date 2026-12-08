@@ -127,10 +127,7 @@
   disabled: true
 
 # What a hosted member must not have: a terminal, the connectors meant for a member's own computer (OAuth to the website, al-mcp
-# started here), the ChatGPT sign-in. The plugin manager stays: a member may add plugins. It cannot change or turn off the rows of this
-# file (it edits only rows of the member's own profile), so the AutoLecture plugins above stay on. The DeepSeek account stays too: a
-# member may sign in to their own; the corner of the sidebar is still their AutoLecture account (ui-site-autolecture shadows the
-# DeepSeek launcher), and DeepSeek's sign-in is under Settings → Models.
+# started here), the ChatGPT sign-in. Plugins, presets and models are not theirs to change either (below).
 - id: terminal-controller
   disabled: true
 - id: ui-sidebar-terminal
@@ -148,10 +145,12 @@
   disabled: true
 
 # The first-run notice tells a member to connect AutoLecture Cloud in Plugins and pick a model, which a hosted member never does: it is
-# marked as read (the version in ui-settings-models/src/onboarding-copy.ts). The agent introduces itself instead.
+# marked as read (the version in ui-settings-models/src/onboarding-copy.ts). The agent introduces itself instead. General settings keep
+# only language, appearance and text size: the rest (permissions, how steps show, sending, shortcuts, data, version) is set up here.
 - id: ui-settings-general
   config:
     welcomeNoticeVersion: '2026-09-28.1'
+    hiddenGroups: [display, interaction, notifications, data, updates]
 
 # The Office skill needs a shell and Python, which the hosted preset does not have.
 - id: skill-office
@@ -172,11 +171,13 @@
 - id: ui-agent-team
   disabled: true
 
-# Plugins are kept under Settings (its Plugins entry opens the Plugins page): no Plugins row in the sidebar, and no More menus, which
-# only browse plugins, draft one, and pin the sidebar's rows.
+# A member uses the agent as it is set up here: no Plugins page (the sidebar's row, Settings' entry), no Agent presets section (nor the
+# preset chip on a new conversation; the registry's default above, autolecture, is the one there is), and no More menus, which only
+# browse plugins, draft one, and pin the sidebar's rows.
 - id: ui-plugin-manager
-  config:
-    sidebarEntry: false
+  disabled: true
+- id: ui-agent-preset
+  disabled: true
 - id: entry-customization
   disabled: true
 
