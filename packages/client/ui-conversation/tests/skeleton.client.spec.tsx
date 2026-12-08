@@ -146,6 +146,10 @@ function mount(
     nestedSubagent?: boolean
     /** A composer block another plugin raised for this session. */
     composerBlock?: { reason: string }
+    /** The plain setting as the Host sends it. */
+    plain?: boolean
+    /** Session projection values the composer reads, by key. */
+    projections?: Record<string, unknown>
     /** Mutable view ledger used by registration-order regressions. */
     viewTabs?: ViewTab[]
     /** Persisted ids of unpinned View tabs. */
@@ -314,7 +318,7 @@ function mount(
           useSessionRetainInfo={() => undefined}
           useWorkspaces={props.useWorkspaces}
           {...allowAllAccess}
-          useProjection={(() => undefined)}
+          useProjection={(key: string) => options.projections?.[key]}
           useInput={useInput}
           inputActions={inputActions}
           keyboard={wiring}
@@ -382,6 +386,7 @@ function mount(
       ...allowAllAccess,
       useProjection: (() => undefined),
       useComposerBlock: select => select(options.composerBlock),
+      usePlain: select => select(options.plain),
       useInput,
       inputActions,
       renderSlot,
@@ -438,7 +443,7 @@ describe('Hero chrome', () => {
   it('renders the English preview badge through the hero locale seat', () => {
     const renderSlot = vi.fn<(key: string, owner: object, opts?: { fallback?: ReactNode }) => ReactNode>(() => null)
     const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={renderSlot as never} />)
-    expect(view.getByText('Into the Unknown')).toBeTruthy()
+    expect(view.getByText('What will you make today?')).toBeTruthy()
     expect(view.getByText('Preview')).toBeTruthy()
     expect(renderSlot).toHaveBeenCalledOnce()
     expect(renderSlot.mock.calls[0]?.[0]).toBe('conversation.hero.brand.mark')
@@ -450,7 +455,7 @@ describe('Hero chrome', () => {
   it('shows an owner headline instead of the default headline and preview badge', () => {
     const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={(() => null) as never} headline="Review demo #42" />)
     expect(view.getByText('Review demo #42')).toBeTruthy()
-    expect(view.queryByText('Into the Unknown')).toBeNull()
+    expect(view.queryByText('What will you make today?')).toBeNull()
     expect(view.queryByText('Preview')).toBeNull()
   })
 })
@@ -482,6 +487,31 @@ describe('ConversationRoot resident composer', () => {
     })
 
     expect(dispatchCount()).toBe(before)
+  })
+
+  it('draws a plain Hero when the plain setting is on: no badge, no chip for a set Workspace, no / and @ hints', () => {
+    const b = mount(sessionSnapshotOf({ blank: true }), [{ ...workspace('one'), sessionIds: [SID] }], undefined,
+      { summaryBlank: true, plain: true })
+    expect(b.view.getByText('今天想做什么片？')).toBeTruthy()
+    expect(b.view.queryByText('预览版')).toBeNull()
+    expect(b.view.queryByRole('button', { name: '选择工作区' })).toBeNull()
+    expect(b.view.getByRole('textbox').getAttribute('data-placeholder')).toBe('说说你想做的片子或想学的参考片')
+  })
+
+  it('drops the / and @ hints from the composer of a running conversation when the plain setting is on', () => {
+    const projections = { contextPressure: { pressureTokens: 32_000, contextWindow: 128_000 } }
+    const b = mount(sessionSnapshotOf(), undefined, undefined, { plain: true, projections })
+    expect(b.view.getByRole('textbox').getAttribute('data-placeholder')).toBe('发消息')
+    // the context meter stays out: compaction keeps the conversation going by itself
+    expect(b.view.queryByLabelText('上下文已用 25%')).toBeNull()
+    b.view.unmount()
+    expect(mount(sessionSnapshotOf(), undefined, undefined, { projections }).view.getByLabelText('上下文已用 25%')).toBeTruthy()
+  })
+
+  it('keeps the chip in a plain Hero while there is a Workspace to choose', () => {
+    // The blank Session's Workspace is gone from the list: the chip is the way to choose another.
+    const b = mount(sessionSnapshotOf({ blank: true }), [], undefined, { summaryBlank: true, plain: true })
+    expect(b.view.getByRole('button', { name: '选择工作区' })).toBeTruthy()
   })
 
   it('renders the composer inert with the blocker\u2019s own reason', () => {
@@ -619,7 +649,7 @@ describe('ConversationRoot resident composer', () => {
     expect(b.slotCalls).not.toContain('conversation.session.header.utilities')
     expect(b.headerFactory).not.toHaveBeenCalled()
     expect(b.slotCalls).not.toContain('conversation.session.header.actions')
-    expect(b.view.getByText('探索未至之境')).toBeTruthy()
+    expect(b.view.getByText('今天想做什么片？')).toBeTruthy()
     expect(b.view.getByText('预览版')).toBeTruthy()
     expect(b.view.queryByTestId('view-chat')).toBeNull()
     // The same machine-backed textarea is live in the hero, and the
@@ -653,7 +683,7 @@ describe('ConversationRoot resident composer', () => {
     expect(conversationPhase(failed, EMPTY_CONVERSATION_SNAPSHOT)).toBe('engaging')
     const b = mount(failed, undefined, undefined, { summaryBlank: true })
     expect(b.view.container.querySelector('[data-phase]')?.getAttribute('data-phase')).toBe('active')
-    expect(b.view.queryByText('探索未至之境')).toBeNull()
+    expect(b.view.queryByText('今天想做什么片？')).toBeNull()
   })
 
   it('settling phase: a summary that does not prove the session blank hides the composer while it opens', () => {
@@ -685,7 +715,7 @@ describe('ConversationRoot resident composer', () => {
     // blank the column for the history round-trip.
     const root = b.view.container.querySelector('[data-phase]')
     expect(root?.getAttribute('data-phase')).toBe('hero')
-    expect(b.view.getByText('探索未至之境')).toBeTruthy()
+    expect(b.view.getByText('今天想做什么片？')).toBeTruthy()
     expect(b.view.getByRole('textbox')).toBeTruthy()
   })
 

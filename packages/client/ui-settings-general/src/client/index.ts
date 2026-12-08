@@ -8,7 +8,8 @@
  * Feature-owned rows and sections stay with their features.
  * Export discipline: packages/client/AGENTS.md.
  */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type { Context as ClientContext, Volatile } from '@deepseek-ai/cordis'
+import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
 // Type-only: pulls the remoteAccess service merge (ctx.remoteAccess).
 import type {} from '@deepseek-ai/dsh-api-remote-access/client'
 // Type-only: pulls the ctx.remote merge and its fixed Host facts.
@@ -84,8 +85,10 @@ export const inject = ['slots', 'locale', 'connection', 'remote', 'remote.settin
  * Register the `settings` dictionaries, the chrome content, and the General
  * section, each once its slot declaration is on the ledger.
  * @param ctx - client root context.
+ * @param config - the General groups the deployment leaves off.
  */
-export function apply(ctx: ClientContext): void {
+export function apply(ctx: ClientContext, config: SyncedConfig<{ hiddenGroups: Volatile<string[]> }>): void {
+  const hidden = new Set(config.hiddenGroups.get() ?? [])
   ctx.slots.inject('settings.general.group.display.item', () => ctx.slots.register({
     name: 'settings.general.group.display.item', id: 'developer-tools', order: 15, locale: NS,
     inject: (): DeveloperToolsRowInjected => ({
@@ -147,32 +150,32 @@ export function apply(ctx: ClientContext): void {
   // seat, and the nav label is a thunk the owner resolves per render — no
   // locale/change re-registration wiring.
   const t = ctx.locale.bind(NS)
-  ctx.slots.inject('settings.general.group', () => ctx.slots.register({
+  if (!hidden.has('general')) ctx.slots.inject('settings.general.group', () => ctx.slots.register({
     name: 'settings.general.group', id: 'general', order: 10,
     label: () => t('general.group.general'),
     children: { 'settings.general.item': { kind: 'list', scope: 'root' } },
   }, GeneralGroup))
-  ctx.slots.inject('settings.general.group', () => ctx.slots.register({
+  if (!hidden.has('display')) ctx.slots.inject('settings.general.group', () => ctx.slots.register({
     name: 'settings.general.group', id: 'display', order: 20,
     label: () => t('general.group.display'),
     children: { 'settings.general.group.display.item': { kind: 'list', scope: 'root' } },
   }, DisplayGroup))
-  ctx.slots.inject('settings.general.group', () => ctx.slots.register({
+  if (!hidden.has('interaction')) ctx.slots.inject('settings.general.group', () => ctx.slots.register({
     name: 'settings.general.group', id: 'interaction', order: 30,
     label: () => t('general.group.interaction'),
     children: { 'settings.general.group.interaction.item': { kind: 'list', scope: 'root' } },
   }, InteractionGroup))
-  ctx.slots.inject('settings.general.group', () => ctx.slots.register({
+  if (!hidden.has('notifications')) ctx.slots.inject('settings.general.group', () => ctx.slots.register({
     name: 'settings.general.group', id: 'notifications', order: 40,
     label: () => t('general.group.notifications'),
     children: { 'settings.general.group.notifications.item': { kind: 'list', scope: 'root' } },
   }, NotificationsGroup))
-  ctx.slots.inject('settings.general.group', () => ctx.slots.register({
+  if (!hidden.has('data')) ctx.slots.inject('settings.general.group', () => ctx.slots.register({
     name: 'settings.general.group', id: 'data', order: 50,
     label: () => t('general.group.data'),
     children: { 'settings.general.group.data.item': { kind: 'list', scope: 'root' } },
   }, DataGroup))
-  ctx.slots.inject('settings.general.group', () => ctx.slots.register({
+  if (!hidden.has('updates')) ctx.slots.inject('settings.general.group', () => ctx.slots.register({
     name: 'settings.general.group', id: 'updates', order: 60,
     label: () => t('general.group.updates'),
     children: { 'settings.general.group.updates.item': { kind: 'list', scope: 'root' } },

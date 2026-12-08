@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-这个包给 Web UI 换上 AutoLecture 的样子：侧栏里的 AutoLecture 图标和名称「AutoLecture Harness」，以及空白首页上的同一个图标。这个 fork 的 Web 组合加载它来代替 [`ui-brand-official`](../ui-brand-official/README.zh.md)。它只画图和一行文字，没有配置项，也不增加模型请求。
+这个包给 Web UI 换上 AutoLecture 的样子：侧栏里的 AutoLecture 图标和名称「AutoLecture Harness」，以及空白首页上的同一个图标。这个 fork 的 Web 组合加载它来代替 [`ui-brand-official`](../ui-brand-official/README.zh.md)。它只画图和一行文字，只有一个设置（名称），也不增加模型请求。
 
 ## 目录
 
@@ -29,7 +29,7 @@ kind: "package-reference"
 
 ### 名称
 
-侧栏图标旁边的名称取自 [`dsh-client-locale`](../locale/README.zh.md) 里共用的 `common` 词典的 `brand.localBuild` 条目。只要没有设置 `DSH_CLIENT_TITLE`，应用框架也用这个条目作浏览器窗口标题，所以两处在每种语言里说的都一样。
+侧栏图标旁边的名称取自 [`dsh-client-locale`](../locale/README.zh.md) 里共用的 `common` 词典的 `brand.localBuild` 条目。只要没有设置 `DSH_CLIENT_TITLE`，应用框架也用这个条目作浏览器窗口标题，所以两处在每种语言里说的都一样。有自己名字的部署设置插件的 `name`（Config 里的 volatile 字段，默认不设）：侧栏在每种语言里都显示它，改了立刻跟上。窗口标题仍取自词典条目。
 
 ### 替换品牌
 

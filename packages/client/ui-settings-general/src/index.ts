@@ -9,11 +9,17 @@ import z from '@deepseek-ai/schemastery'
 export interface Config {
   /** Last acknowledged welcome notice version. */
   welcomeNoticeVersion: Volatile<string | undefined>
+  /**
+   * General groups left off the page, by id (`general`, `display`, `interaction`, `notifications`, `data`, `updates`): for a deployment
+   * that sets these up for its people. The rows features add to a group left off are not shown.
+   */
+  hiddenGroups: Volatile<string[]>
 }
 
 /** Live welcome preference. */
 export const Config = z.object({
   welcomeNoticeVersion: z.string().volatile(),
+  hiddenGroups: z.array(z.string()).default([]).volatile(),
 })
 
 /** The browser consumes the configuration form projection.

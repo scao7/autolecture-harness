@@ -31,6 +31,7 @@
     "@autolecture/dsh-autolecture": "workspace:*",
     "@autolecture/dsh-autolecture-local": "workspace:*",
     "@autolecture/dsh-chatgpt": "workspace:*",
+    "@autolecture/dsh-client-ui-site": "workspace:*",
     "@deepseek-ai/cordis": "workspace:~",
     "@deepseek-ai/dsh-hmr": "workspace:*",
     "@deepseek-ai/cordis-plugin-include": "workspace:~",

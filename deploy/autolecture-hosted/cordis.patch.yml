@@ -1,0 +1,252 @@
+# AutoLecture Harness hosted for a member of autolecture.ai, in the member's own workspace container beside al-mcp:
+#   dsh --profile web --patch deploy/autolecture-hosted/cordis.patch.yml --no-open --port <port>
+# Given with `--patch`, it is applied after the profile, so nothing the member saves in Settings can undo it. It only uses the seams
+# dsh already has. The container's environment supplies:
+#   AL_LLM_URL    the website's Claude proxy (it holds the real key and meters each member)
+#   AL_LLM_TOKEN  this member's token for that proxy
+#   AL_MCP_URL    al-mcp in the same container, e.g. http://127.0.0.1:8000/mcp
+#   AL_MCP_TOKEN  its bearer token
+#   AL_AGENT_HOME a folder of the container for the agent's own working folder, outside the member's folder
+#   AL_SITE_URL   the website, e.g. https://autolecture.ai, whose community the sidebar shows
+
+# Claude through the website's proxy, and the default model.
+- insert:
+    - id: llm-pi-ai-autolecture
+      name: '@deepseek-ai/dsh-llm-pi-ai/provider'
+      config:
+        provider: autolecture
+        displayName: AutoLecture Claude
+        api: anthropic-messages
+        apiKeyEnv: AL_LLM_TOKEN
+        baseURL: !!js process.env.AL_LLM_URL
+        defaultInput: [text, image]
+        models:
+          - id: claude-sonnet-5-5
+          - id: claude-opus-5-5
+
+- id: agent-default-model
+  config:
+    provider: autolecture
+    model: claude-sonnet-5-5
+
+# The member's films: al-mcp in the same container, without OAuth.
+- insert:
+    - id: mcp-server-autolecture
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: autolecture
+        transport: streamable-http
+        url: '${credential:AL_MCP_URL}'
+        headers:
+          Authorization: 'Bearer ${credential:AL_MCP_TOKEN}'
+        # al-mcp has over 50 tools. Their schemas would go with every request; on demand, the system prompt lists them in a line each
+        # and the agent loads the ones a step needs. The work page here comes from the website, not from a tool the Harness calls.
+        toolLoading: on-demand
+
+# The agent's working folder. It changes the films only through al-mcp's tools, so it stays out of the member's folder.
+- id: workspace-controller
+  config:
+    documentsDirectory: !!js process.env.AL_AGENT_HOME
+
+# One preset: no shell, no file writes, no web, no plugins. The films are changed only through al-mcp's tools.
+- insert:
+    - id: preset-autolecture
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: autolecture
+        order: 0
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            # Not `complete`: that would leave out every other section, al-mcp's own instructions and its tool list among them.
+            config:
+              includeRuntimeContext: false
+              prefix: |-
+                You are AutoLecture's film-making assistant, and a teacher. Most people here study advertising or film. They have an eye for pictures but may never have used an AI tool or an agent.
+                - Answer in the language the user writes in, in plain words. The first time a craft term comes up (hard cut, first frame, prompt, storyboard), explain it in one sentence.
+                - Go one step at a time. Before each step, say what you will do and why. After it, show the result. Show the pictures a tool returns and say where to look.
+                - Before any step that costs money (pictures, video, voice, letting a model listen), say what it is and what it costs, and wait for a yes.
+                - Take films apart with the method from breakdown_method, and make films with the one from make_method.
+                - The user's files are on the server, in their own folder. Write every path from its top, e.g. films/test/a.mp4.
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            # Compaction runs by itself when a conversation grows long; there is no /compact for a member to call.
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+
+# The Harness opener ("powered by DeepSeek Harness") and the Web bundle's coding-agent persona give way to the preset's persona.
+- id: system-prompt
+  config:
+    personaPrefix: ''
+    includeHarnessIdentity: false
+
+# No conversation goes to DeepSeek: not attached to requests to DeepSeek's API, not uploaded when feedback is given. A patch replaces the row's whole config, so the telemetry row restates dsh-base's keys.
+- id: session-log-deepseek
+  config:
+    enabled: false
+- id: session-telemetry-otel
+  config:
+    mode: DISABLED
+    shutdownTimeoutMillis: 3000
+    maxRequestBytes: 4000000
+    exporter:
+      url: 'https://dsh-otel-collector.deepseeksvc.com/v1/logs'
+      compression: gzip
+      timeoutMillis: 1000
+    processor:
+      scheduledDelayMillis: 10000
+      maxQueueSize: 2048
+      maxExportBatchSize: 2048
+      exportTimeoutMillis: 1500
+
+- id: agent-preset-registry
+  config:
+    default: autolecture
+
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-minimal
+  disabled: true
+- id: preset-cordis
+  disabled: true
+
+# What a hosted member must not have: a terminal, the connectors meant for a member's own computer (OAuth to the website, al-mcp
+# started here), the ChatGPT sign-in. Plugins, presets and models are not theirs to change either (below).
+- id: terminal-controller
+  disabled: true
+- id: ui-sidebar-terminal
+  disabled: true
+- id: autolecture
+  disabled: true
+- id: autolecture-local
+  disabled: true
+- id: chatgpt
+  disabled: true
+# The account menu signs in to DeepSeek and sends feedback to DeepSeek; a member is signed in to the website. Settings keeps its own button.
+
+# Settings → Remote connection shows the launch address with its token and pairs other devices; here the website signs members in.
+- id: remote-connection
+  disabled: true
+
+# The first-run notice tells a member to connect AutoLecture Cloud in Plugins and pick a model, which a hosted member never does: it is
+# marked as read (the version in ui-settings-models/src/onboarding-copy.ts). The agent introduces itself instead. General settings keep
+# only language, appearance and text size: the rest (permissions, how steps show, sending, shortcuts, data, version) is set up here.
+- id: ui-settings-general
+  config:
+    welcomeNoticeVersion: '2026-09-28.1'
+    hiddenGroups: [display, interaction, notifications, data, updates]
+
+# The Office skill needs a shell and Python, which the hosted preset does not have.
+- id: skill-office
+  disabled: true
+
+# Automation tasks run the agent on a schedule while the member is away; the workspace container stops when it is idle.
+- id: schedule
+  disabled: true
+- id: ui-schedule
+  disabled: true
+
+# Agent teams split a turn among subagents, each its own conversation with the model: several times the cost of one, for work a
+# member does one step at a time.
+- id: agent-team
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: ui-agent-team
+  disabled: true
+
+# A member uses the agent as it is set up here: no Plugins page (the sidebar's row, Settings' entry), no Agent presets section (nor the
+# preset chip on a new conversation; the registry's default above, autolecture, is the one there is), and no More menus, which only
+# browse plugins, draft one, and pin the sidebar's rows.
+- id: ui-plugin-manager
+  disabled: true
+- id: ui-agent-preset
+  disabled: true
+- id: entry-customization
+  disabled: true
+
+# The agent thinks with the website's Claude only, paid from the member's balance: no Models page to add a provider or a key, no
+# DeepSeek sign-in, and no notices about a DeepSeek account. Whoever brings their own model uses their own agent with AutoLecture's
+# MCP (Settings shows how, ui-site-autolecture). The DeepSeek routes stay on the host, unusable without a key or a sign-in, and the
+# model picker lists only usable models.
+- id: ui-settings-models
+  disabled: true
+- id: ui-settings-account
+  disabled: true
+- id: ui-account-notifications
+  disabled: true
+
+# What a member sees is about their films, not the machinery:
+# - the brand is autolecture;
+# - the conversation is plain: no preview badge, no Workspace chip, no / and @ hints in the composer, no trajectory tab, no session
+#   panel (it listed the server's paths); ui-site-autolecture leaves the composer's turn and token readings out;
+# - past conversations are one list: the agent's working folder is the only Workspace, so grouping by it shows a folder they never
+#   chose, and there is none to add;
+# - the composer has no access-mode chip (the preset holds no shell or file tools; the sandbox and approval rows keep their
+#   defaults) and no model picker (the default model above); the + menu has only 文件;
+# - no Files tab in the right sidebar: it showed the agent's own working folder, with its path on the server and a button that
+#   opens it in a desktop app; their files are their works (My works);
+# - no conversation is sent as feedback or downloaded as a log.
+- id: ui-brand-autolecture
+  config:
+    name: autolecture
+- id: ui-conversation
+  config:
+    plain: true
+- id: ui-workspace
+  config:
+    groupBy: flat
+- id: directory-picker
+  disabled: true
+- id: ui-permission
+  disabled: true
+- id: permission
+  disabled: true
+- id: ui-model-selection
+  disabled: true
+- id: command-feedback
+  disabled: true
+- id: session-log-download
+  disabled: true
+- id: ui-sidebar-files
+  disabled: true
+- id: ui-open-in-app
+  disabled: true
+- id: open-in-app
+  disabled: true
+- id: ui-trajectory
+  disabled: true
+- id: ui-session-panel
+  disabled: true
+
+# Cards recommending official plugins and personalized pages to create.
+- id: creation-recommendations
+  disabled: true
+- id: client-ui-creation-recommendations
+  disabled: true
+- id: plugin-recommendations
+  disabled: true
+- id: client-ui-plugin-recommendations
+  disabled: true
+
+# The website around the Harness: Community and My works in the sidebar, the member's account at its foot, and the home page's
+# words sent as the first message (packages/client/ui-site-autolecture).
+- insert:
+    - id: ui-site-autolecture
+      name: '@autolecture/dsh-client-ui-site'
+      config:
+        site: !!js process.env.AL_SITE_URL || 'https://autolecture.ai'

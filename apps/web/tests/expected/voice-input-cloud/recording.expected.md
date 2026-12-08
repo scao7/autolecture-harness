@@ -1,4 +1,4 @@
-- textbox "Describe what you want to build, / commands, @ files or sessions"
+- textbox "Describe the video you want to make, or one to learn from, / commands, @ files or sessions"
 - button "Cancel"
 - img "Recording…"
 - button "Stop and transcribe"
