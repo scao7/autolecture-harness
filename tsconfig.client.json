@@ -128,6 +128,7 @@
     { "path": "./packages/client/ui-sidebar" },
     { "path": "./packages/client/ui-brand-official" },
     { "path": "./packages/client/ui-brand-autolecture" },
+    { "path": "./packages/client/ui-site-autolecture" },
     { "path": "./packages/connector/autolecture/tsconfig.client.json" },
     { "path": "./packages/connector/autolecture-local/tsconfig.client.json" },
     { "path": "./packages/client/ui-approval" },
