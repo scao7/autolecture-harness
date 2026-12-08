@@ -148,6 +148,8 @@ function mount(
     composerBlock?: { reason: string }
     /** The plain setting as the Host sends it. */
     plain?: boolean
+    /** The imagesOnly setting as the Host sends it. */
+    imagesOnly?: boolean
     /** Session projection values the composer reads, by key. */
     projections?: Record<string, unknown>
     /** Mutable view ledger used by registration-order regressions. */
@@ -387,6 +389,7 @@ function mount(
       useProjection: (() => undefined),
       useComposerBlock: select => select(options.composerBlock),
       usePlain: select => select(options.plain),
+      useImagesOnly: select => select(options.imagesOnly),
       useInput,
       inputActions,
       renderSlot,
