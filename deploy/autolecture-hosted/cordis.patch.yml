@@ -7,6 +7,7 @@
 #   AL_MCP_URL    al-mcp in the same container, e.g. http://127.0.0.1:8000/mcp
 #   AL_MCP_TOKEN  its bearer token
 #   AL_AGENT_HOME a folder of the container for the agent's own working folder, outside the member's folder
+#   AL_SITE_URL   the website, e.g. https://autolecture.ai, whose community the sidebar shows
 
 # Claude through the website's proxy, and the default model.
 - insert:
@@ -125,21 +126,14 @@
 - id: preset-cordis
   disabled: true
 
-# What a hosted member must not have: a terminal, the plugin manager, the DeepSeek account, the connectors meant for a member's own
-# computer (OAuth to the website, al-mcp started here), the ChatGPT sign-in.
+# What a hosted member must not have: a terminal, the connectors meant for a member's own computer (OAuth to the website, al-mcp
+# started here), the ChatGPT sign-in. The plugin manager stays: a member may add plugins. It cannot change or turn off the rows of this
+# file (it edits only rows of the member's own profile), so the AutoLecture plugins above stay on. The DeepSeek account stays too: a
+# member may sign in to their own; the corner of the sidebar is still their AutoLecture account (ui-site-autolecture shadows the
+# DeepSeek launcher), and DeepSeek's sign-in is under Settings → Models.
 - id: terminal-controller
   disabled: true
 - id: ui-sidebar-terminal
-  disabled: true
-- id: ui-plugin-manager
-  disabled: true
-- id: plugin-manager
-  disabled: true
-- id: tool-plugin-manager
-  disabled: true
-- id: deepseek-account
-  disabled: true
-- id: llm-deepseek-account
   disabled: true
 - id: autolecture
   disabled: true
@@ -148,8 +142,6 @@
 - id: chatgpt
   disabled: true
 # The account menu signs in to DeepSeek and sends feedback to DeepSeek; a member is signed in to the website. Settings keeps its own button.
-- id: ui-settings-account
-  disabled: true
 
 # Settings → Remote connection shows the launch address with its token and pairs other devices; here the website signs members in.
 - id: remote-connection
@@ -189,3 +181,11 @@
   disabled: true
 - id: client-ui-plugin-recommendations
   disabled: true
+
+# The website around the Harness: Community and My works in the sidebar, the member's account at its foot, and the home page's
+# words sent as the first message (packages/client/ui-site-autolecture).
+- insert:
+    - id: ui-site-autolecture
+      name: '@autolecture/dsh-client-ui-site'
+      config:
+        site: !!js process.env.AL_SITE_URL || 'https://autolecture.ai'
