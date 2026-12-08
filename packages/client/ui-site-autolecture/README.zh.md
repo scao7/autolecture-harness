@@ -8,4 +8,4 @@
 - 侧栏放账号入口的那一行换成会员自己的：头像和名字（`/me/who`），菜单里是设置、我的账号、退出登录。我的账号（前门的 `/me`：用量、账单、作品、资料）就在 Harness 里打开，是它自己的一页，换成 Harness 的配色；前门在这里不带自己的顶栏、邮箱和退出登录，翻到别的页时有返回，回到账号。在 ui-conversation 的 `imagesOnly` 下 composer 不附上的文件（图片以外的），会让账号就地打开到作品页签的上传处（`/me?tab=works#upload`），会员在那里写作品名、把文件传进去：agent 的工具只读作品。它盖住 DeepSeek 账号的入口（priority -1），那个插件也开着时，角落仍是会员的 AutoLecture 账号。
 - 输入框下面不放东西：对话的轮数、步数、速度和 token 小标签（`conversation.composer.dock` 的 `activity` 和 `usage` 两项）被 priority -1 的空条目盖住。那是机器的读数；会员花了多少在他的账号页上。
 - 设置里的「接入你的 agent」一节：MCP 地址，和怎么接 Claude Code、Codex、Claude 网页 / 桌面，照网站首页的说法（`<site>/connect.json`），每样都能一键复制。
-- 第一句话：网站首页带着 `?q=` 过来，在会员的工作区里新开一个对话发出去。
+- 外面不送话进来：会员打开操作台，在里面开口。操作台地址上带的 `?q=` 不会发出去。

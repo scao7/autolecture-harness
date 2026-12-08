@@ -3,5 +3,5 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-site-autolecture/README.md
 /autolecture-dsh-client-ui-site:
-  en: a8de743b82f2b0fe
-  zh: 6353bef313456bd9
+  en: 59027ee634bfb44d
+  zh: d591ef217cf2eac7

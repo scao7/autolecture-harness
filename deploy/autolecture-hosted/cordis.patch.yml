@@ -246,8 +246,8 @@
 - id: client-ui-plugin-recommendations
   disabled: true
 
-# The website around the Harness: Community and My works in the sidebar, the member's account at its foot, and the home page's
-# words sent as the first message (packages/client/ui-site-autolecture).
+# The website around the Harness: Community and My works in the sidebar, the member's account at its foot
+# (packages/client/ui-site-autolecture). Nothing from outside is sent as a message: a member speaks once the console is open.
 - insert:
     - id: ui-site-autolecture
       name: '@autolecture/dsh-client-ui-site'

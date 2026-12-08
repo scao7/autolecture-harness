@@ -8,23 +8,20 @@
  * - the member's own row where Harness keeps its account launcher (picture, name; settings, their account in place, sign out);
  * - files the composer does not attach (with ui-conversation's imagesOnly, anything but a picture): the account's works tab opens in
  *   place at its upload, where a work is named and the file is put into it, since the agent's tools read only the works;
- * - nothing under the composer: its turn, step, speed and token readings are the machine's, and what a member spends is on their account;
- * - the first message: the home page's box sends `?q=`, and it is sent here as the first message of a new conversation.
+ * - nothing under the composer: its turn, step, speed and token readings are the machine's, and what a member spends is on their account.
+ *
+ * Nothing arrives to be said for the member: they open the console and speak in it (the site sends no words along).
  *
  * The site's address comes from the profile (`site`, the hosted patch sets it from AL_SITE_URL).
  */
 import type { ReactNode } from 'react'
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
-import type {} from '@deepseek-ai/dsh-api-session-controller/client'
-import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SiteConfig } from '../index.ts'
 import { accountPage, accountPlace } from './Account.tsx'
 import { communityPage } from './Community.tsx'
@@ -72,31 +69,11 @@ function Nothing(): ReactNode {
   return null
 }
 
-/** Required services: slots and words, and what starting a conversation needs. */
-export const inject = ['slots', 'locale', 'uiWorkspace', 'workspaces', 'sessions', 'layout']
+/** Required services: slots, words, and the layout that shows a page. */
+export const inject = ['slots', 'locale', 'layout']
 
 /**
- * Send the home page's words as the first message of a new conversation in the member's workspace.
- * @param ctx - client root context.
- * @param text - the words.
- */
-async function firstMessage(ctx: ClientContext, text: string): Promise<void> {
-  const workspace = await ctx.workspaces.initializeDefault()
-  if (workspace === undefined) return
-  const sessionId: SessionId = await ctx.uiWorkspace.connectWorkspace(workspace.workspaceId)
-  ctx.uiWorkspace.openSession(sessionId)
-  for (let i = 0; i < 100; i++) {
-    const conversation = ctx.sessions.scope(sessionId)?.get('conversation')
-    if (conversation !== undefined) {
-      await conversation.send(text)
-      return
-    }
-    await new Promise(resolve => setTimeout(resolve, 100))
-  }
-}
-
-/**
- * Register the website's rows, pages and account link, and send the home page's words.
+ * Register the website's rows, pages and account link.
  * @param ctx - client root context.
  * @param config - the site's address.
  */
@@ -149,9 +126,4 @@ export function apply(ctx: ClientContext, config: SyncedConfig<SiteConfig>): voi
   ctx.slots.inject('conversation.composer.dock', function* () {
     for (const id of ['activity', 'usage']) yield ctx.slots.register({ name: 'conversation.composer.dock', id, priority: -1 }, Nothing)
   })
-
-  const asked = new URLSearchParams(location.search).get('q')?.trim()
-  if (!asked) return
-  history.replaceState(history.state, '', location.pathname + location.hash)  // sent once, not again on a reload
-  void firstMessage(ctx, asked)
 }
